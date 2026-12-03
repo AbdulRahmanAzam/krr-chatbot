@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assignment 3 Report: The Wandering Kettle Assistant</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.3pt; line-height: 1.36; color: #1d2329; margin: 0; }
+  h1 { font-size: 18pt; margin: 0 0 2px; color: #12344d; line-height: 1.2; }
+  .sub { color: #50606e; font-size: 10pt; margin-bottom: 6px; border-bottom: 2px solid #12344d; padding-bottom: 5px; }
+  h2 { font-size: 12.8pt; color: #12344d; margin: 9px 0 3px; border-bottom: 1px solid #c9d3dc; padding-bottom: 2px; }
+  h3 { font-size: 10.6pt; margin: 5px 0 1px; color: #24465f; }
+  p { margin: 2px 0 4px; }
+  ul, ol { margin: 1px 0 4px; padding-left: 18px; }
+  li { margin: 1px 0; }
+  code { font-family: Consolas, monospace; font-size: 9.2pt; background: #eef2f5; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; background: #f3f6f8; border: 1px solid #dde4ea; border-radius: 4px; padding: 4px 7px; margin: 3px 0 5px; white-space: pre-wrap; line-height: 1.3; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 3px 0 5px; font-size: 9.4pt; }
+  th, td { border: 1px solid #cfd8df; padding: 2px 5px; text-align: left; vertical-align: top; }
+  th { background: #e7eef3; }
+  figure { margin: 3px 0 4px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 60mm; object-fit: contain; border: 1px solid #d5dde3; border-radius: 4px; }
+  figcaption { font-size: 8.8pt; color: #50606e; margin-top: 1px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .two > * { min-width: 0; margin-top: 0; }
+  .note { background: #f6f8f0; border-left: 3px solid #7f9a3c; padding: 4px 8px; margin: 4px 0; }
+  h2 .pts { font-size: 9.5pt; color: #6b7a86; font-weight: 400; }
+  .ok { color: #1c7c3a; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Knowledge Assistant for “The Wandering Kettle”: RAG, MCP and a ReAct Agent</h1>
+<div class="sub">AI Engineering · Assignment 3 &nbsp;|&nbsp; Abdul Rahman Azam (23K-0061) &nbsp;|&nbsp; <code>github.com/AbdulRahmanAzam/krr-chatbot</code></div>
+
+<h2>1. Architecture</h2>
+<p>The project is written in Rust (approved by the instructor). Every concept from the starter repo is implemented: <b>Qdrant</b> plays the role of ChromaDB (collection, upsert, query top-k, cosine similarity), Gemini <code>gemini-embedding-2</code> makes 768-d embeddings, and Groq <code>gpt-oss-120b</code> is the LLM.</p>
+<figure>
+<svg viewBox="0 0 760 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#4a5d6e"/></marker></defs>
+  <g stroke="#4a5d6e" stroke-width="1.3" fill="none" marker-end="url(#a)">
+    <path d="M78,40 H116"/>
+    <path d="M240,40 H276" marker-start="url(#a)"/><path d="M400,40 H436" marker-start="url(#a)"/>
+    <path d="M498,62 V86" marker-start="url(#a)"/>
+    <path d="M178,62 V86" marker-start="url(#a)"/>
+    <path d="M438,110 H400" marker-start="url(#a)"/>
+    <path d="M558,96 L604,62"/>
+    <path d="M598,110 H560"/>
+  </g>
+  <g font-size="8.5" fill="#4a5d6e" text-anchor="middle">
+    <text x="97" y="34">question</text><text x="258" y="34">calls</text><text x="418" y="34">JSON-RPC</text>
+    <text x="528" y="78">dispatch</text><text x="419" y="104">search</text><text x="598" y="80">embed</text>
+    <text x="579" y="104">read</text><text x="226" y="78">messages / decision</text>
+  </g>
+  <rect x="4" y="22" width="74" height="36" rx="6" fill="#fff4e0" stroke="#c98a2b"/><text x="41" y="44" text-anchor="middle">User</text>
+  <rect x="118" y="12" width="120" height="48" rx="6" fill="#e6f0f7" stroke="#2e6a96"/><text x="178" y="32" text-anchor="middle" font-weight="600">ReAct loop / app</text><text x="178" y="47" text-anchor="middle" font-size="9.5">agent.rs, rag_mcp.rs</text>
+  <rect x="278" y="12" width="120" height="48" rx="6" fill="#e6f0f7" stroke="#2e6a96"/><text x="338" y="32" text-anchor="middle" font-weight="600">MCP client</text><text x="338" y="47" text-anchor="middle" font-size="9.5">mcp_client.rs (stdio)</text>
+  <rect x="438" y="12" width="120" height="48" rx="6" fill="#eaf4ea" stroke="#3f8a4a"/><text x="498" y="32" text-anchor="middle" font-weight="600">MCP server</text><text x="498" y="47" text-anchor="middle" font-size="9.5">mcp.rs / mcp_sdk.rs</text>
+  <rect x="438" y="88" width="120" height="44" rx="6" fill="#eaf4ea" stroke="#3f8a4a"/><text x="498" y="107" text-anchor="middle" font-weight="600">Tools</text><text x="498" y="121" text-anchor="middle" font-size="7.6">search_cafe · list_sources · get_document</text>
+  <rect x="278" y="88" width="120" height="44" rx="6" fill="#f2ecf8" stroke="#7651a8"/><text x="338" y="107" text-anchor="middle" font-weight="600">Qdrant</text><text x="338" y="121" text-anchor="middle" font-size="9.5">35 chunks (built in Part A)</text>
+  <rect x="118" y="88" width="120" height="44" rx="6" fill="#fde9e7" stroke="#b5483b"/><text x="178" y="107" text-anchor="middle" font-weight="600">Groq LLM</text><text x="178" y="121" text-anchor="middle" font-size="9.5">decides: tool or answer</text>
+  <rect x="598" y="12" width="150" height="48" rx="6" fill="#f2ecf8" stroke="#7651a8"/><text x="673" y="32" text-anchor="middle" font-weight="600">Gemini embeddings</text><text x="673" y="47" text-anchor="middle" font-size="9.5">question → 768-d vector</text>
+  <rect x="598" y="88" width="150" height="44" rx="6" fill="#f7f7f7" stroke="#888"/><text x="673" y="107" text-anchor="middle" font-weight="600">data/documents/</text><text x="673" y="121" text-anchor="middle" font-size="9.5">7 café .txt files</text>
+</svg>
+<figcaption>Fig 1. The question goes through the app, then MCP, then the tools; the LLM decides at each step.</figcaption>
+</figure>
+
+<h2>2. Part A: RAG pipeline <span class="pts">(points 1–5)</span></h2>
+<ul>
+  <li><b>Load</b> (<code>documents.rs</code>): reads the 7 café <code>.txt</code> files, either as whole files or split into 35 sections at the all-caps headings.</li>
+  <li><b>Embed</b> (<code>embedding.rs</code>): one batch call to Gemini, which returns one 768-number vector per text.</li>
+  <li><b>Store</b> (<code>store.rs</code>): each chunk becomes a Qdrant point: the vector plus a payload of <code>source</code>, <code>chunk_index</code> and <code>content</code>.</li>
+  <li><b>Search:</b> the question is embedded the same way, and Qdrant returns the top-K closest chunks with their scores.</li>
+</ul>
+<p><b>Roles:</b> the <i>embedding model</i> maps meaning to vectors; the <i>vector database</i> stores them and finds neighbours fast; <i>similarity search</i> scores closeness by cosine; <i>top-K</i> decides how many chunks reach the LLM. Too few can miss the answer, too many add noise.</p>
+
+<div class="two">
+<figure><img src="img/a_retrieval.png"><figcaption>Fig 2. Loading, embedding and retrieval (top-3).</figcaption></figure>
+<figure><img src="img/a_chunking.png"><figcaption>Fig 3. The improvement: whole files vs chunks; top-K.</figcaption></figure>
+</div>
+
+<table>
+<tr><th>Test question</th><th>Top hit (whole file)</th><th>Top hit (chunked)</th><th>Relevant?</th></tr>
+<tr><td>Coffee drinks and prices?</td><td>menu_drinks 0.77</td><td>menu_drinks › ESPRESSO BAR 0.79</td><td class="ok">Yes</td></tr>
+<tr><td>Can I bring my dog?</td><td>faq 0.73</td><td>faq › ANIMALS 0.77</td><td class="ok">Yes</td></tr>
+<tr><td>Opening hours on weekends?</td><td>faq 0.67 <span class="bad">wrong</span></td><td>hours_access › WHEN WE ARE OPEN 0.73</td><td>After chunking</td></tr>
+<tr><td>Dairy-free options?</td><td>allergens 0.69</td><td>allergens › WITHOUT MILK 0.78</td><td class="ok">Yes</td></tr>
+<tr><td>Where can I lock my bike?</td><td>hours_access 0.61</td><td>hours_access › PARKING AND BICYCLES 0.72</td><td class="ok">Yes</td></tr>
+</table>
+
+<p><b>Semantic vs keyword:</b> on <i>“Who founded this place?”</i> keyword matching finds nothing, because the documents say “opened”, not “founded”. Vector search still returns <code>story.txt</code>. On 6 reworded questions: keyword 3/6, semantic 5/6.</p>
+<p><b>Improvement (implemented): section chunking with metadata.</b></p>
+<table>
+<tr><th>Measure (10 questions)</th><th>Whole documents</th><th>Section chunks</th></tr>
+<tr><td>Right document at rank 1</td><td>9/10</td><td><b>10/10</b></td></tr>
+<tr><td>Mean top-1 similarity</td><td>0.698</td><td><b>0.761</b></td></tr>
+<tr><td>Context sent to the LLM (top-3)</td><td>4,556 chars</td><td><b>1,062 chars</b> (−77%)</td></tr>
+</table>
+<p>I also tested top-K (K=1 already finds every right section; K=5 adds noise, so I kept K=3) and a metadata filter (<code>source = menu_food.txt</code> keeps price questions on the menu).</p>
+
+<h2>3. Part B: retrieval through MCP <span class="pts">(points 6–11)</span></h2>
+<ul>
+  <li><b>Initialization:</b> the client sends <code>initialize</code> (protocol version and client name); the server replies with its version, its capabilities (<code>tools</code>) and its name; the client then sends <code>notifications/initialized</code>.</li>
+  <li><b><code>tools/list</code></b> = discovery: the name, description and JSON Schema of each tool.</li>
+  <li><b><code>tools/call</code></b> = invocation: a tool name and arguments go in; <code>content</code> and <code>isError</code> come back.</li>
+  <li><b>Server:</b> written twice, by hand (<code>mcp.rs</code>, raw JSON-RPC 2.0 with error codes −32700 to −32602) and with the official SDK <code>rmcp</code> (<code>mcp_sdk.rs</code>).</li>
+  <li><b>Client:</b> <code>mcp_client.rs</code> starts the server as a child process (stdio) and matches replies by <code>id</code>.</li>
+  <li><b>Tools:</b> <code>search_cafe(query, top_k)</code>, <code>list_sources()</code> and <code>get_document(filename)</code>, which accepts listed files only, so <code>../.env</code> is refused.</li>
+</ul>
+
+<figure><img src="img/b_wire.png" style="max-height:50mm"><figcaption>Fig 4. <code>cargo run --bin part-b -- --demo</code>: tool calls and the raw JSON-RPC wire transcript.</figcaption></figure>
+
+<p><b>One tool call, traced (sanitized):</b> app → client → server (embeds the query and searches Qdrant) → client → app.</p>
+<pre>→ {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_cafe","arguments":{"query":"Can I bring my dog?","top_k":2}}}
+← {"jsonrpc":"2.0","id":4,"result":{"isError":false,"content":[{"type":"text",
+   "text":"[{\"score\":0.743,\"source\":\"faq.txt\",\"content\":\"ANIMALS: Dogs are welcome on the small terrace…\"}, …]"}]}}</pre>
+
+<div class="two">
+<figure><img src="img/b_visualizer.png" style="max-height:52mm"><figcaption>Fig 5. The same MCP session in my web visualizer.</figcaption></figure>
+<div class="note"><b>MCP vs. the tool itself:</b> MCP only standardizes <i>how</i> a client discovers and calls a tool and what replies look like. It does not search anything. The search (embedding plus Qdrant) lives in <code>tools.rs</code>. That is why two different servers can sit on the same <code>tools.rs</code>, and the client cannot tell them apart.</div>
+</div>
+
+<h2>4. Part C: LLM + RAG <span class="pts">(points 12–15)</span></h2>
+<p><b>Sequence</b> (example: “Can I bring my dog?”):</p>
+<ol>
+  <li><b>Question</b> → <b>LLM tool decision</b>: it calls <code>search_cafe("dog policy pets allowed café")</code>. Greetings and off-topic questions skip the tool.</li>
+  <li><b>MCP invocation</b>: the app (not the LLM) sends <code>tools/call</code>.</li>
+  <li><b>Retrieved context</b>: only chunks scoring ≥ 0.62 and within 0.06 of the best are kept (<code>faq › ANIMALS</code>).</li>
+  <li><b>LLM response</b>: “Yes, but only on the small terrace (faq.txt)”, and the app checks that the cited file was actually retrieved.</li>
+</ol>
+
+<table>
+<tr><th>Question (topic)</th><th>Tool</th><th>Result</th></tr>
+<tr><td>Coffee drinks and prices (menu)</td><td>yes</td><td>8 drinks, correct prices</td></tr>
+<tr><td>Bring my dog? (policy)</td><td>yes</td><td>Terrace only</td></tr>
+<tr><td>Dairy-free options (allergens)</td><td>yes</td><td>Oat/soy milk, 2 dairy-free dishes</td></tr>
+<tr><td>Owner and the name's story (story)</td><td>yes</td><td>Mira Halloran, her grandmother's kettle</td></tr>
+<tr><td>Saturday hours + step-free access (hours)</td><td>yes</td><td>Hours given; says access info is missing</td></tr>
+<tr><td><b>Catering for events?</b> (not in the documents)</td><td>yes</td><td><b>“I don't have enough information…”</b></td></tr>
+<tr><td>Capital of France? / Hi there!</td><td>no</td><td>Polite decline / greeting</td></tr>
+</table>
+
+<div class="two">
+<div>
+<p><b>Missing information:</b> for catering, all chunks scored below 0.62 (best 0.612), so no context reached the LLM and the app returned the refusal. <span class="ok">No fabrication.</span></p>
+<p><b>Safeguards:</b></p>
+<ul>
+  <li>Prompt rules: use the context only, cite files, say what is missing.</li>
+  <li>Relevance cutoff: weak chunks never reach the LLM.</li>
+  <li>Answer check: an uncited or wrongly cited answer is retried once.</li>
+</ul>
+</div>
+<figure><img src="img/c_flow.png" style="max-height:62mm"><figcaption>Fig 6. Part C: a half-answerable question and an unanswerable one.</figcaption></figure>
+</div>
+
+<h2>5. Part D: iterative ReAct agent <span class="pts">(points 16–20)</span></h2>
+<p>The loop is hand-written in <code>agent.rs</code>; no agent framework hides it. The LLM only <i>chooses</i>; my application <i>executes</i>.</p>
+<figure>
+<svg viewBox="0 0 760 240" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11.5">
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5d6e"/></marker></defs>
+  <g stroke="#4a5d6e" stroke-width="1.4" fill="none" marker-end="url(#b)">
+    <path d="M130,42 H168"/>
+    <path d="M320,42 H333"/>
+    <path d="M445,42 H478"/>
+    <path d="M390,64 V118"/>
+    <path d="M450,142 H488"/>
+    <path d="M565,164 V212 H452"/>
+    <path d="M390,164 V188" stroke-dasharray="4 3" stroke="#b3261e"/>
+    <path d="M330,212 H297"/>
+    <path d="M245,190 V66"/>
+    <path d="M193,212 H132"/>
+  </g>
+  <g font-size="10" fill="#4a5d6e">
+    <text x="452" y="36">no</text><text x="396" y="94">yes</text>
+    <text x="250" y="130">yes: next step</text>
+    <text x="140" y="206">no: limit</text>
+    <text x="396" y="181" fill="#b3261e">invalid → error text</text>
+    <text x="572" y="190">result</text>
+  </g>
+  <rect x="10" y="22" width="120" height="42" rx="6" fill="#fff4e0" stroke="#c98a2b"/>
+  <text x="70" y="40" text-anchor="middle" font-weight="600">Question</text><text x="70" y="55" text-anchor="middle" font-size="9.5">+ system rules</text>
+  <rect x="170" y="16" width="150" height="50" rx="6" fill="#fde9e7" stroke="#b5483b"/>
+  <text x="245" y="37" text-anchor="middle" font-weight="600">THINK: LLM call</text><text x="245" y="53" text-anchor="middle" font-size="9.5">history + tools from tools/list</text>
+  <path d="M390,20 L445,42 L390,64 L335,42 Z" fill="#fffbe6" stroke="#a88a1c"/>
+  <text x="390" y="46" text-anchor="middle" font-size="10.5">tool calls?</text>
+  <rect x="480" y="16" width="270" height="50" rx="6" fill="#eaf4ea" stroke="#3f8a4a"/>
+  <text x="615" y="37" text-anchor="middle" font-weight="600">Final answer → stop</text><text x="615" y="53" text-anchor="middle" font-size="9.5">cites files · says what is missing</text>
+  <rect x="330" y="120" width="120" height="44" rx="6" fill="#e6f0f7" stroke="#2e6a96"/>
+  <text x="390" y="139" text-anchor="middle" font-weight="600">App validates</text><text x="390" y="154" text-anchor="middle" font-size="9.5">known tool? valid JSON?</text>
+  <rect x="490" y="120" width="150" height="44" rx="6" fill="#e6f0f7" stroke="#2e6a96"/>
+  <text x="565" y="139" text-anchor="middle" font-weight="600">ACT: MCP tools/call</text><text x="565" y="154" text-anchor="middle" font-size="9.5">app runs it, not the LLM</text>
+  <rect x="330" y="190" width="120" height="44" rx="6" fill="#f2ecf8" stroke="#7651a8"/>
+  <text x="390" y="209" text-anchor="middle" font-weight="600">OBSERVE</text><text x="390" y="224" text-anchor="middle" font-size="9.5">append to history</text>
+  <path d="M245,190 L297,212 L245,234 L193,212 Z" fill="#fffbe6" stroke="#a88a1c"/>
+  <text x="245" y="216" text-anchor="middle" font-size="10.5">step &lt; 8?</text>
+  <rect x="10" y="190" width="120" height="44" rx="6" fill="#f7f7f7" stroke="#888"/>
+  <text x="70" y="209" text-anchor="middle" font-weight="600">Safe stop</text><text x="70" y="224" text-anchor="middle" font-size="9.5">answer from evidence</text>
+</svg>
+<figcaption>Fig 7. The ReAct loop in <code>agent.rs</code>: think → act → observe repeats until the LLM answers or the 8-step limit is reached.</figcaption>
+</figure>
+<ul>
+  <li><b>Reasoning/decision</b> happens in the LLM call; the <b>action</b> in the app (via MCP); the <b>observation</b> is the tool result added to the history.</li>
+  <li><b>Safeguards:</b> an 8-step limit, unknown tool names, invalid JSON, non-object arguments, missing arguments, bad file names and tool errors. Each one goes back to the LLM as an error message instead of crashing the run (Fig 9).</li>
+</ul>
+
+<h3>Challenge trace: “…visit with my cat. Can I sit outside, what food options are available, and any allergy considerations?”</h3>
+<table>
+<tr><th>Step</th><th>Tool + arguments</th><th>Result</th><th>Next decision</th></tr>
+<tr><td>1</td><td><code>search_cafe("outside seating cat")</code></td><td>faq › ANIMALS: dogs on terrace</td><td>No cats mentioned, search again</td></tr>
+<tr><td>2</td><td><code>search_cafe("cat allowed")</code></td><td>same chunk</td><td>Try once more</td></tr>
+<tr><td>3</td><td><code>search_cafe("cat terrace")</code></td><td>same chunk</td><td>Cats not covered → food</td></tr>
+<tr><td>4</td><td><code>search_cafe("menu food options")</code></td><td>menu_food: plates, sandwiches, pastries</td><td>Check nuts</td></tr>
+<tr><td>5</td><td><code>search_cafe("almond")</code></td><td>allergens › NUTS</td><td>Enough evidence</td></tr>
+<tr><td>6</td><td><i>no tool</i></td><td></td><td><b>Final answer</b></td></tr>
+</table>
+
+<figure><img src="img/d_trace.png" style="max-height:92mm"><figcaption>Fig 8. Live trace of the challenge: 5 tool calls, then the agent stops by itself.</figcaption></figure>
+<figure><img src="img/d_errors.png" style="max-height:56mm"><figcaption>Fig 9. Error handling: every bad call is reported back to the LLM.</figcaption></figure>
+
+<ul>
+  <li><b>Final answer:</b> <i>Confirmed:</i> the terrace (dogs only), the full food menu with prices, and dairy/nut/egg notes, each with its source file. <i>Missing:</i> nothing about cats, and the agent says so instead of inventing a rule.</li>
+  <li><b>Multi-tool vs stop:</b> the challenge needs 5 calls; “WiFi password and a private room?” stops after 2 searches and answers.</li>
+  <li><b>One-shot vs ReAct:</b> a one-shot call searches once and must answer from that. ReAct sees each result and can search again for whatever is still missing (cats → food → nuts).</li>
+  <li><b>Limitation:</b> repeated near-identical searches (steps 1–3), and it stopped without checking the gluten section. <b>Fix:</b> plan the sub-questions first and check each is covered before answering; skip a query whose embedding is very close to an earlier one.</li>
+</ul>
+
+<h2>6. How to run</h2>
+<p><code>docker compose up -d</code> → add keys to <code>.env</code> → <code>cargo run --bin part-a</code> / <code>part-b -- --demo</code> / <code>part-c</code> / <code>part-d</code>. <code>cargo test</code> runs 24 tests. All outputs are saved in <code>results/</code>.</p>
+
+
+<h2 style="break-before:page">Appendix A: Web interface</h2>
+<p>To demonstrate the system, I also built a web visualizer (React + Vite frontend, Rust <code>axum</code> backend; <code>cargo run --bin server</code> → <code>localhost:8787</code>). Each tab matches one part of the assignment and replays the backend's <b>real events</b> live, step by step. Tab B is shown in Fig 5.</p>
+<div class="two">
+<figure><img src="img/ui_a.png" ><figcaption>Fig 10. Tab A (RAG flow): ranked chunks with scores (green = used, “below” = cut off); the answer cites exact file lines.</figcaption></figure>
+<figure><img src="img/ui_c.png" ><figcaption>Fig 11. Tab C (LLM + RAG): catering question: all chunks dropped by the 0.62 cutoff → refusal, answer check passed.</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="img/ui_d.png" ><figcaption>Fig 12. Tab D (ReAct agent): think / act / observe steps, final answer after 3 iterations.</figcaption></figure>
+<div><p><b>What the UI shows:</b></p><ul>
+<li><b>Tab A</b>: the full RAG flow: route → embed → Qdrant search → cutoff → cited answer.</li>
+<li><b>Tab B</b> (Fig 5): the live JSON-RPC session with the MCP server.</li>
+<li><b>Tab C</b>: the Part C pipeline and its safeguards on the 8 test questions.</li>
+<li><b>Tab D</b>: the ReAct agent's history, tool calls and final answer.</li>
+</ul><p>Nothing is scripted: every step comes from the Rust backend's events.</p></div>
+</div>
+<h2 style="margin-top:6px">Appendix B: where each assignment point is covered</h2>
+<table>
+<tr><th>Points</th><th>Requirement</th><th>Code</th><th>Report</th></tr>
+<tr><td>1–2</td><td>Vector DB example; load → embed → store → search</td><td><code>part_a.rs</code>, <code>documents.rs</code>, <code>embedding.rs</code>, <code>store.rs</code></td><td>§2, Fig 2</td></tr>
+<tr><td>3–4</td><td>≥5 test questions; roles; semantic vs keyword</td><td><code>part_a.rs</code> steps 2–3</td><td>§2 tables</td></tr>
+<tr><td>5</td><td>One improvement, implemented and compared</td><td>chunking, top-K, metadata filter</td><td>§2, Fig 3</td></tr>
+<tr><td>6–7</td><td>Raw JSON-RPC; initialize, tools/list, tools/call</td><td><code>mcp.rs</code></td><td>§3, Fig 4</td></tr>
+<tr><td>8–10</td><td>SDK server, client, ≥2 tools, traced call</td><td><code>mcp_sdk.rs</code>, <code>mcp_client.rs</code>, <code>tools.rs</code></td><td>§3, Fig 4–5</td></tr>
+<tr><td>11</td><td>MCP vs. the tool's functionality</td><td>two servers, one <code>tools.rs</code></td><td>§3 note</td></tr>
+<tr><td>12–14</td><td>LLM + RAG, ≥5 topics, the sequence</td><td><code>rag_mcp.rs</code>, <code>llm.rs</code></td><td>§4, Fig 6, 11</td></tr>
+<tr><td>15</td><td>Unanswerable question + safeguards</td><td>cutoff, refusal, answer check</td><td>§4, Fig 11</td></tr>
+<tr><td>16–18</td><td>Hand-written ReAct loop, app executes tools, results fed back</td><td><code>agent.rs</code></td><td>§5, Fig 7–8</td></tr>
+<tr><td>19</td><td>History, max steps, invalid tools/arguments/errors</td><td><code>agent.rs</code>, <code>part-d --errors</code></td><td>§5, Fig 9</td></tr>
+<tr><td>20</td><td>Grounded final answer: confirmed vs missing</td><td>system rules + forced answer</td><td>§5, Fig 8</td></tr>
+</table>
+</body>
+</html>

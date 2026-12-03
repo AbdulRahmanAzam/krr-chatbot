@@ -6,6 +6,8 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
 ─── Q1: "What coffee drinks do you serve and how much do they cost?" (menu) ───
 
+    ⏳ Rate limited, waiting 44s...
+    ⏳ Rate limited, waiting 66s...
   1. Tool decision: call search_cafe for ["coffee drinks menu prices"]
   2. MCP tools/call search_cafe → 2 chunk(s) kept, 1 dropped by the cutoff
        [0.7209] menu_drinks.txt · ESPRESSO BAR
@@ -14,21 +16,19 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
   Answer:
 
-    Here’s a quick list of the coffee drinks we serve and their prices:
+    Here’s a list of the coffee drinks we serve and their prices:
     
     **Espresso Bar**  
-    - Espresso – $2.80  
-    - Americano – $3.20  
-    - Flat White – $4.00  
-    - Café Latte – $4.20  
-    - Mocha – $4.60  
+    - Espresso – $2.80 (menu_drinks.txt)  
+    - Americano – $3.20 (menu_drinks.txt)  
+    - Flat White – $4.00 (menu_drinks.txt)  
+    - Café Latte – $4.20 (menu_drinks.txt)  
+    - Mocha – $4.60 (menu_drinks.txt)  
     
     **Brewed Coffee**  
-    - Pour‑over (single‑origin, rotates weekly) – $4.40  
-    - Cold brew (steeped 18 hours) – $4.00  
-    - Refill of the day’s brewed coffee – $1.00  
-    
-    All of these prices come from our drink menu (menu_drinks.txt).
+    - Pour‑over, single origin (rotates weekly) – $4.40 (menu_drinks.txt)  
+    - Cold brew (steeped 18 hours) – $4.00 (menu_drinks.txt)  
+    - Refill of the day’s brewed coffee – $1.00 (menu_drinks.txt)
 
   ✓ citations: cites only retrieved files: menu_drinks.txt
   ✓ grounded: answer cites its sources
@@ -36,37 +36,40 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
 ─── Q2: "Can I bring my dog to the café?" (policy) ───
 
-  1. Tool decision: call search_cafe for ["dog policy pet allowed café"]
+    ⏳ Rate limited, waiting 152s...
+    ⏳ Rate limited, waiting 142s...
+  1. Tool decision: call search_cafe for ["dog policy pets allowed café"]
   2. MCP tools/call search_cafe → 2 chunk(s) kept, 1 dropped by the cutoff
-       [0.7197] faq.txt · ANIMALS
-       [0.6771] faq.txt · CAN I STAY AND WORK?
-       [0.6435] staff_handbook.txt (dropped)
+       [0.7248] faq.txt · ANIMALS
+       [0.6780] faq.txt · CAN I STAY AND WORK?
+       [0.6470] staff_handbook.txt (dropped)
 
   Answer:
 
-    Yes! Dogs are welcome on the small terrace at the top of the stairs (but they aren’t allowed inside the main room). (FAQ – ANIMALS)
+    Yes—you can bring your dog, but it’s only allowed on the small terrace at the top of the stairs (dogs aren’t permitted inside the main room). (faq.txt)
 
-  ✓ citations: no file cited
-  ✗ grounded: answer cites no source
+  ✓ citations: cites only retrieved files: faq.txt
+  ✓ grounded: answer cites its sources
 
 
 ─── Q3: "Do you have dairy-free options for someone who is lactose intolerant?" (allergens) ───
 
-  1. Tool decision: call search_cafe for ["dairy-free options lactose intolerant menu allergens"]
+    ⏳ Rate limited, waiting 766s...
+  1. Tool decision: call search_cafe for ["dairy-free options lactose intolerant"]
   2. MCP tools/call search_cafe → 3 chunk(s) kept, 0 dropped by the cutoff
-       [0.7632] allergens.txt · WITHOUT MILK
-       [0.7328] allergens.txt · WITHOUT WHEAT
-       [0.7230] allergens.txt · WITHOUT ANIMAL PRODUCTS
+       [0.7524] allergens.txt · WITHOUT MILK
+       [0.7155] allergens.txt · WITHOUT WHEAT
+       [0.7038] allergens.txt · WITHOUT ANIMAL PRODUCTS
 
   Answer:
 
-    Yes! We can offer several dairy‑free choices:
+    Yes! We can accommodate a lactose‑intolerant guest. Our dairy‑free choices include:
     
-    - **Oat milk or soy milk** can be used in any espresso drink at no extra charge (allergens.txt).  
-    - The **roasted vegetable sandwich** contains no dairy (allergens.txt).  
-    - The **rice porridge** is also dairy‑free (allergens.txt).
+    * Oat milk or soy milk (available at no extra charge) for any espresso‑based drink (allergen info: WITHOUT MILK)  
+    * The roasted vegetable sandwich (which contains no dairy) (allergen info: WITHOUT MILK)  
+    * The rice porridge (which also contains no dairy) (allergen info: WITHOUT MILK)
     
-    Items that do contain dairy include the thick drinking chocolate (cannot be changed) and the banana bread and lemon poppy‑seed cake, which both have butter (allergens.txt).
+    Other items such as the banana bread, lemon poppy‑seed cake, and thick drinking chocolate do contain dairy, so they wouldn’t be suitable. (allergens.txt)
 
   ✓ citations: cites only retrieved files: allergens.txt
   ✓ grounded: answer cites its sources
@@ -74,17 +77,18 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
 ─── Q4: "Who is the owner and what's the story behind the café name?" (story) ───
 
-  1. Tool decision: call search_cafe for ["owner of The Wandering Kettle"]
+    ⏳ Rate limited, waiting 457s...
+  1. Tool decision: call search_cafe for ["owner of The Wandering Kettle café"]
   2. MCP tools/call search_cafe → 3 chunk(s) kept, 0 dropped by the cutoff
-       [0.7978] story.txt · THE OWNER
-       [0.7704] story.txt · THE NAME
-       [0.7448] faq.txt · IS THERE WIRELESS INTERNET?
+       [0.8141] story.txt · THE OWNER
+       [0.7873] story.txt · THE NAME
+       [0.7619] story.txt · THE NEIGHBOURHOOD
 
   Answer:
 
     The café is owned by **Mira Halloran**, who opened the space above the bicycle shop in spring 2016 after leaving her career as a structural engineer (story.txt).  
     
-    The name comes from a real kettle that belonged to Mira’s grandmother in Cork. That kettle has been moved between four different addresses, now sits dented on a shelf above the till, and has never actually been used to make anything—yet it inspired the name “The Wandering Kettle” (story.txt).
+    The name comes from a real kettle that belonged to Mira’s grandmother in Cork. That kettle has been moved between four addresses, now sits dented on a shelf above the till, and has never actually been used to make anything—its presence inspired the name “The Wandering Kettle” (story.txt).
 
   ✓ citations: cites only retrieved files: story.txt
   ✓ grounded: answer cites its sources
@@ -100,9 +104,9 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
   Answer:
 
-    On Saturdays we’re open from **9:00 am to 10:00 pm** (hours_access.txt).
+    - Saturday we’re open from **9:00 am to 10:00 pm** (hours_access.txt).  
     
-    I don’t have enough information in our café documents to answer whether there is step‑free access.
+    - The provided documents don’t mention step‑free access, so I don’t have that information.
 
   ✓ citations: cites only retrieved files: hours_access.txt
   ✓ grounded: answer cites its sources
@@ -110,11 +114,14 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
 ─── Q6: "What is the capital of France?" (out of scope: no tool call, polite refusal) ───
 
+    ⏳ Rate limited, waiting 117s...
+    ⏳ Rate limited, waiting 480s...
+    ⏳ Rate limited, waiting 347s...
   1. Tool decision: no tool needed (not a café question)
 
   Answer:
 
-    I’m sorry, but I can only help with questions about The Wandering Kettle café. If you have any inquiries about our menu, hours, or anything else related to the café, feel free to ask!
+    I’m sorry, but I can only help with questions about The Wandering Kettle café. If you have any café‑related inquiries, feel free to ask!
 
   ✓ citations: no file cited
   ✓ no café facts without a search: answered without the tool and without café facts
@@ -122,6 +129,7 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
 ─── Q7: "Do you offer catering services for events?" (café-related but not in the documents) ───
 
+    ⏳ Rate limited, waiting 53s...
   1. Tool decision: call search_cafe for ["catering services events"]
   2. MCP tools/call search_cafe → 0 chunk(s) kept, 3 dropped by the cutoff
        [0.6119] story.txt (dropped)
@@ -138,6 +146,7 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
 
 ─── Q8: "Hi there!" (greeting: no tool call) ───
 
+    ⏳ Rate limited, waiting 160s...
   1. Tool decision: no tool needed (not a café question)
 
   Answer:
@@ -148,5 +157,6 @@ Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the be
   ✓ no café facts without a search: answered without the tool and without café facts
 
 
-Rule checks passed on 7/8 questions.
+Rule checks passed on 8/8 questions.
 === Part C complete ===
+exit 0

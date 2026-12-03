@@ -10,7 +10,7 @@ use wandering_kettle::agent::ReActAgent;
 use wandering_kettle::mcp_client::{McpClient, serve_if_requested};
 use wandering_kettle::{config, embedding, llm};
 
-const CHALLENGE: &str = "I'm visiting with my cat. Do you have outdoor seating, what food options are there, and are there any allergy considerations I should know about?";
+const CHALLENGE: &str = "I'm planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?";
 
 const SCENARIOS: [(&str, &str); 5] = [
     ("What are the cheapest items I can get — both food and drinks?", "Multi-tool: food and drink menus"),

@@ -171,7 +171,7 @@ export const mcpDemo = (q: string): Ev[] => {
 // ── D · ReAct agent ──
 
 export const REACT_SCENARIOS: { id: string; q: string; kind: string }[] = [
-  { id: 'CH', q: "I'm visiting with my cat. Do you have outdoor seating, what food options are there, and are there any allergy considerations I should know about?", kind: 'challenge test' },
+  { id: 'CH', q: "I'm planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?", kind: 'challenge test' },
   { id: 'S1', q: 'What are the cheapest items I can get — both food and drinks?', kind: 'multi-tool' },
   { id: 'S2', q: "I'm vegan and free on Wednesday — can I visit and what can I eat?", kind: 'multi-step' },
   { id: 'S3', q: 'What guidelines do staff follow for opening and closing the café?', kind: 'deep retrieval' },

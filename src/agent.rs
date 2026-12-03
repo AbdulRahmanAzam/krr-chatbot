@@ -220,6 +220,14 @@ impl ReActAgent {
 
 /// Identifies a tool call regardless of whitespace or key order in its JSON arguments.
 fn call_key(name: &str, args: &str) -> String {
+    // A search is the same search whatever its word order, filler words or top_k.
+    if name == "search_cafe"
+        && let Some(q) = serde_json::from_str::<Value>(args).ok().and_then(|v| v.get("query").and_then(Value::as_str).map(str::to_lowercase)) {
+            const FILLER: &[&str] = &["the", "a", "an", "at", "of", "for", "in", "on", "and", "or", "do", "you", "is", "are", "any", "there", "wandering", "kettle", "cafe", "café"];
+            let words: std::collections::BTreeSet<&str> =
+                q.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty() && !FILLER.contains(w)).collect();
+            return format!("{name}:{words:?}");
+        }
     let canonical = serde_json::from_str::<Value>(args)
         .map(|v| match v {
             Value::Object(m) => {
@@ -268,6 +276,13 @@ mod tests {
         assert_eq!(call_key("search_cafe", r#"{"query":"Dogs","top_k":3}"#), call_key("search_cafe", r#"{ "top_k": 3, "query": "dogs" }"#));
         assert_ne!(call_key("search_cafe", r#"{"query":"dogs"}"#), call_key("search_cafe", r#"{"query":"cats"}"#));
         assert_ne!(call_key("search_cafe", "{}"), call_key("list_sources", "{}"));
+        // Same words in another order, with filler words or another top_k: still a repeat.
+        assert_eq!(
+            call_key("search_cafe", r#"{"query":"outdoor seating Wandering Kettle patio","top_k":5}"#),
+            call_key("search_cafe", r#"{"query":"outdoor seating patio Wandering Kettle","top_k":10}"#)
+        );
+        assert_eq!(call_key("search_cafe", r#"{"query":"Outdoor seating?"}"#), call_key("search_cafe", r#"{"query":"outdoor seating at the café"}"#));
+        assert_ne!(call_key("get_document", r#"{"filename":"faq.txt"}"#), call_key("get_document", r#"{"filename":"story.txt"}"#));
     }
 
     #[tokio::test]

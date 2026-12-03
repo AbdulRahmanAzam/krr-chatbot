@@ -1,0 +1,4 @@
+work/
+record/takes/*_frames/
+record/takes/*.png
+renders/*.mp4

@@ -1,0 +1,666 @@
+{
+"cmd": "cargo run --release --bin part-a",
+"lines": [
+[
+0.581,
+"    Finished `release` profile [optimized] target(s) in 0.52s"
+],
+[
+0.605,
+"     Running `target\\release\\part-a.exe`"
+],
+[
+2.266,
+"=== Part A: RAG Pipeline — The Wandering Kettle ==="
+],
+[
+2.266,
+""
+],
+[
+2.266,
+"[1/6] Loading documents (whole-document mode)..."
+],
+[
+2.267,
+"  - allergens.txt (1618 chars)"
+],
+[
+2.267,
+"  - faq.txt (1642 chars)"
+],
+[
+2.267,
+"  - hours_access.txt (1277 chars)"
+],
+[
+2.267,
+"  - menu_drinks.txt (1397 chars)"
+],
+[
+2.267,
+"  - menu_food.txt (1199 chars)"
+],
+[
+2.267,
+"  - staff_handbook.txt (1693 chars)"
+],
+[
+2.267,
+"  - story.txt (1545 chars)"
+],
+[
+2.267,
+""
+],
+[
+2.267,
+"  Embedding with Gemini gemini-embedding-2 (768 dimensions) and storing in Qdrant (cafe_whole, cosine)..."
+],
+[
+3.625,
+"  Upserted 7 points"
+],
+[
+3.625,
+""
+],
+[
+5.273,
+"[2/6] Retrieval on 10 test questions (whole documents, top-3)"
+],
+[
+5.273,
+""
+],
+[
+5.318,
+"  ✓ \"What coffee drinks do you serve and how much do they cost?\"  (expected menu_drinks.txt)"
+],
+[
+5.318,
+"      #1 [0.7663] menu_drinks.txt"
+],
+[
+5.318,
+"      #2 [0.6893] menu_food.txt"
+],
+[
+5.318,
+"      #3 [0.6797] faq.txt"
+],
+[
+5.32,
+"  ✓ \"Can I bring my dog to the café?\"  (expected faq.txt)"
+],
+[
+5.32,
+"      #1 [0.7310] faq.txt"
+],
+[
+5.32,
+"      #2 [0.6706] staff_handbook.txt"
+],
+[
+5.32,
+"      #3 [0.6553] hours_access.txt"
+],
+[
+5.365,
+"  ✗ \"What are your opening hours on weekends?\"  (expected hours_access.txt)"
+],
+[
+5.365,
+"      #1 [0.6700] faq.txt"
+],
+[
+5.365,
+"      #2 [0.6627] hours_access.txt"
+],
+[
+5.365,
+"      #3 [0.6265] staff_handbook.txt"
+],
+[
+5.41,
+"  ✓ \"Do you have dairy-free options?\"  (expected allergens.txt)"
+],
+[
+5.41,
+"      #1 [0.6919] allergens.txt"
+],
+[
+5.41,
+"      #2 [0.6710] faq.txt"
+],
+[
+5.41,
+"      #3 [0.6260] menu_food.txt"
+],
+[
+5.454,
+"  ✓ \"Who is the owner and how did the café start?\"  (expected story.txt)"
+],
+[
+5.454,
+"      #1 [0.7138] story.txt"
+],
+[
+5.454,
+"      #2 [0.6618] staff_handbook.txt"
+],
+[
+5.454,
+"      #3 [0.6419] faq.txt"
+],
+[
+5.498,
+"  ✓ \"Is there wifi?\"  (expected faq.txt)"
+],
+[
+5.498,
+"      #1 [0.6755] faq.txt"
+],
+[
+5.498,
+"      #2 [0.6001] hours_access.txt"
+],
+[
+5.498,
+"      #3 [0.5940] staff_handbook.txt"
+],
+[
+5.542,
+"  ✓ \"Where can I lock my bike?\"  (expected hours_access.txt)"
+],
+[
+5.542,
+"      #1 [0.6142] hours_access.txt"
+],
+[
+5.542,
+"      #2 [0.6070] faq.txt"
+],
+[
+5.542,
+"      #3 [0.5699] story.txt"
+],
+[
+5.586,
+"  ✓ \"What should staff do before the café opens?\"  (expected staff_handbook.txt)"
+],
+[
+5.586,
+"      #1 [0.7802] staff_handbook.txt"
+],
+[
+5.586,
+"      #2 [0.6504] faq.txt"
+],
+[
+5.586,
+"      #3 [0.6481] hours_access.txt"
+],
+[
+5.63,
+"  ✓ \"Do you sell sandwiches?\"  (expected menu_food.txt)"
+],
+[
+5.63,
+"      #1 [0.6998] menu_food.txt"
+],
+[
+5.63,
+"      #2 [0.6608] faq.txt"
+],
+[
+5.63,
+"      #3 [0.6498] allergens.txt"
+],
+[
+5.675,
+"  ✓ \"Can I pay by card?\"  (expected faq.txt)"
+],
+[
+5.675,
+"      #1 [0.6345] faq.txt"
+],
+[
+5.675,
+"      #2 [0.5733] hours_access.txt"
+],
+[
+5.675,
+"      #3 [0.5721] staff_handbook.txt"
+],
+[
+5.675,
+""
+],
+[
+5.675,
+"  Top-1 document correct: 9/10 (90%)"
+],
+[
+5.675,
+""
+],
+[
+5.675,
+"[3/6] Semantic search vs keyword matching (paraphrased questions)"
+],
+[
+5.675,
+""
+],
+[
+5.675,
+"  Keyword baseline: count of the question's content words in each document (no synonyms)."
+],
+[
+5.675,
+""
+],
+[
+5.718,
+"  \"I need something without milk for my lactose intolerant friend\"  (expected allergens.txt)"
+],
+[
+5.718,
+"      keyword : ✓ allergens.txt (6 matches)   words used: [\"without\", \"milk\", \"lactose\", \"intolerant\", \"friend\"]"
+],
+[
+5.718,
+"      semantic: ✓ allergens.txt [0.6745]"
+],
+[
+5.762,
+"  \"Is it okay to bring my pup along?\"  (expected faq.txt)"
+],
+[
+5.762,
+"      keyword : ✓ faq.txt (1 matches)   words used: [\"bring\", \"pup\"]"
+],
+[
+5.762,
+"      semantic: ✓ faq.txt [0.6672]"
+],
+[
+5.805,
+"  \"Who founded this place?\"  (expected story.txt)"
+],
+[
+5.805,
+"      keyword : ✗ no match   words used: [\"founded\"]"
+],
+[
+5.805,
+"      semantic: ✓ story.txt [0.6073]"
+],
+[
+5.851,
+"  \"Can I get online while I study?\"  (expected faq.txt)"
+],
+[
+5.851,
+"      keyword : ✗ no match   words used: [\"online\", \"study\"]"
+],
+[
+5.851,
+"      semantic: ✓ faq.txt [0.6347]"
+],
+[
+5.898,
+"  \"Something sweet to go with my latte?\"  (expected menu_food.txt)"
+],
+[
+5.898,
+"      keyword : ✗ menu_drinks.txt (1 matches)   words used: [\"sweet\", \"latte\"]"
+],
+[
+5.898,
+"      semantic: ✗ staff_handbook.txt [0.6366]"
+],
+[
+5.942,
+"  \"Do you take bookings for a table?\"  (expected faq.txt)"
+],
+[
+5.942,
+"      keyword : ✓ faq.txt (5 matches)   words used: [\"take\", \"bookings\", \"table\"]"
+],
+[
+5.942,
+"      semantic: ✓ faq.txt [0.7202]"
+],
+[
+5.942,
+""
+],
+[
+5.942,
+"  Correct document: keyword 3/6 (50%)  ·  semantic 5/6 (83%)"
+],
+[
+5.942,
+"  Found only by meaning (no shared words): [\"Who founded this place?\", \"Can I get online while I study?\"]"
+],
+[
+5.942,
+"  Keywords need the document's own words; embeddings compare meaning. Whole-file"
+],
+[
+5.942,
+"  vectors blur many topics together, which step 4 fixes."
+],
+[
+5.942,
+""
+],
+[
+5.942,
+"[4/6] Improvement: section-level chunking with metadata"
+],
+[
+5.942,
+""
+],
+[
+5.942,
+"  Split 7 documents into 35 chunks, one per section (payload: source, chunk_index, doc_id, content)"
+],
+[
+8.777,
+"  Stored 35 chunks in Qdrant (cafe_chunked)"
+],
+[
+8.777,
+""
+],
+[
+8.777,
+"  Before (whole) vs after (chunked), top-1 per question:"
+],
+[
+8.777,
+""
+],
+[
+8.823,
+"  \"What coffee drinks do you serve and how much do they cost?\""
+],
+[
+8.823,
+"      WHOLE:   [0.7663] menu_drinks.txt (whole file, 1397 chars)"
+],
+[
+8.823,
+"      CHUNKED: [0.7910] menu_drinks.txt › ESPRESSO BAR (495 chars) ✓ right section"
+],
+[
+8.909,
+"  \"Can I bring my dog to the café?\""
+],
+[
+8.909,
+"      WHOLE:   [0.7310] faq.txt (whole file, 1642 chars)"
+],
+[
+8.909,
+"      CHUNKED: [0.7677] faq.txt › ANIMALS (234 chars) ✓ right section"
+],
+[
+8.998,
+"  \"What are your opening hours on weekends?\""
+],
+[
+8.998,
+"      WHOLE:   [0.6700] faq.txt (whole file, 1642 chars)"
+],
+[
+8.998,
+"      CHUNKED: [0.7283] hours_access.txt › WHEN WE ARE OPEN (477 chars) ✓ right section"
+],
+[
+9.085,
+"  \"Do you have dairy-free options?\""
+],
+[
+9.085,
+"      WHOLE:   [0.6919] allergens.txt (whole file, 1618 chars)"
+],
+[
+9.085,
+"      CHUNKED: [0.7822] allergens.txt › WITHOUT MILK (429 chars) ✓ right section"
+],
+[
+9.174,
+"  \"Who is the owner and how did the café start?\""
+],
+[
+9.174,
+"      WHOLE:   [0.7138] story.txt (whole file, 1545 chars)"
+],
+[
+9.174,
+"      CHUNKED: [0.7773] story.txt › THE OWNER (482 chars) ✓ right section"
+],
+[
+9.261,
+"  \"Is there wifi?\""
+],
+[
+9.261,
+"      WHOLE:   [0.6755] faq.txt (whole file, 1642 chars)"
+],
+[
+9.261,
+"      CHUNKED: [0.7558] faq.txt › IS THERE WIRELESS INTERNET? (215 chars) ✓ right section"
+],
+[
+9.349,
+"  \"Where can I lock my bike?\""
+],
+[
+9.35,
+"      WHOLE:   [0.6142] hours_access.txt (whole file, 1277 chars)"
+],
+[
+9.35,
+"      CHUNKED: [0.7161] hours_access.txt › PARKING AND BICYCLES (358 chars) ✓ right section"
+],
+[
+9.438,
+"  \"What should staff do before the café opens?\""
+],
+[
+9.438,
+"      WHOLE:   [0.7802] staff_handbook.txt (whole file, 1693 chars)"
+],
+[
+9.438,
+"      CHUNKED: [0.8117] staff_handbook.txt › OPENING (603 chars) ✓ right section"
+],
+[
+9.525,
+"  \"Do you sell sandwiches?\""
+],
+[
+9.525,
+"      WHOLE:   [0.6998] menu_food.txt (whole file, 1199 chars)"
+],
+[
+9.525,
+"      CHUNKED: [0.7324] menu_food.txt › SANDWICHES (350 chars) ✓ right section"
+],
+[
+9.613,
+"  \"Can I pay by card?\""
+],
+[
+9.613,
+"      WHOLE:   [0.6345] faq.txt (whole file, 1642 chars)"
+],
+[
+9.613,
+"      CHUNKED: [0.7452] faq.txt › PAYMENT (254 chars) ✓ right section"
+],
+[
+9.613,
+""
+],
+[
+9.613,
+"  ┌──────────────────────────────────────┬───────────────┬───────────────┐"
+],
+[
+9.613,
+"  │ metric                               │ whole docs    │ chunked       │"
+],
+[
+9.613,
+"  ├──────────────────────────────────────┼───────────────┼───────────────┤"
+],
+[
+9.613,
+"  │ top-1 right document                 │ 9/10 (90%)    │ 10/10 (100%)  │"
+],
+[
+9.613,
+"  │ top-1 right section                  │ n/a (file)    │ 10/10 (100%)  │"
+],
+[
+9.613,
+"  │ mean top-1 similarity                │ 0.6977        │ 0.7608        │"
+],
+[
+9.613,
+"  │ context sent to the LLM (top-3, avg) │ 4556 chars    │ 1062 chars    │"
+],
+[
+9.613,
+"  └──────────────────────────────────────┴───────────────┴───────────────┘"
+],
+[
+9.613,
+"  Chunking points the LLM at the exact section and sends far less unrelated text."
+],
+[
+9.613,
+""
+],
+[
+9.613,
+"  The paraphrased questions from step 3, on chunks:"
+],
+[
+9.658,
+"      ✓ \"I need something without milk for my lactose intolerant friend\" → allergens.txt › WITHOUT MILK [0.7821]"
+],
+[
+9.701,
+"      ✓ \"Is it okay to bring my pup along?\" → faq.txt › ANIMALS [0.7325]"
+],
+[
+9.746,
+"      ✓ \"Who founded this place?\" → story.txt › THE NAME [0.6584]"
+],
+[
+9.789,
+"      ✓ \"Can I get online while I study?\" → faq.txt › IS THERE WIRELESS INTERNET? [0.6975]"
+],
+[
+9.833,
+"      ✗ \"Something sweet to go with my latte?\" → allergens.txt › WITHOUT MILK [0.7011]"
+],
+[
+9.877,
+"      ✓ \"Do you take bookings for a table?\" → faq.txt › DO YOU TAKE RESERVATIONS? [0.7760]"
+],
+[
+9.877,
+"  Paraphrases, right document: keyword 3/6 (50%) · semantic whole 5/6 (83%) · semantic chunked 5/6 (83%)"
+],
+[
+9.877,
+""
+],
+[
+9.877,
+"[5/6] Top-K tuning on the chunked collection (is the right section retrieved?)"
+],
+[
+9.877,
+""
+],
+[
+9.877,
+"  k   right section found   chunks from the right document   context chars (avg)"
+],
+[
+9.877,
+"  1   10/10 (100%)          10/10 (100%)                     ~354"
+],
+[
+9.877,
+"  3   10/10 (100%)          27/30 (90%)                      ~1062"
+],
+[
+9.877,
+"  5   10/10 (100%)          41/50 (82%)                      ~1770"
+],
+[
+9.877,
+"  On these questions k=1 already finds every right section; a bigger k only adds"
+],
+[
+9.877,
+"  chunks from other sections (lower precision, more tokens). k=3 is kept as a margin for"
+],
+[
+9.877,
+"  multi-part questions, and Part C drops weak matches with a relevance floor."
+],
+[
+9.877,
+""
+],
+[
+9.877,
+"[6/6] Metadata filtering (Qdrant payload filter on `source`)"
+],
+[
+9.877,
+""
+],
+[
+10.532,
+"  \"How much does the almond croissant cost?\""
+],
+[
+10.532,
+"      no filter          : menu_food.txt › PASTRY CASE [0.784] · allergens.txt › NUTS [0.709] · allergens.txt › EGGS [0.658]"
+],
+[
+10.532,
+"      source=menu_food.txt: menu_food.txt › PASTRY CASE [0.784] · menu_food.txt › SANDWICHES [0.652] · menu_food.txt › ALL DAY PLATES [0.647]"
+],
+[
+10.532,
+"  When the app knows the question is about prices, a filter on the payload keeps only"
+],
+[
+10.532,
+"  menu chunks, however strongly other documents mention the same item."
+],
+[
+10.532,
+""
+],
+[
+10.532,
+"=== Part A complete ==="
+]
+],
+"exit": 0
+}

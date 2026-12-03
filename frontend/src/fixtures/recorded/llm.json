@@ -1167,5 +1167,53 @@
    "ms": 1134
   },
   {}
+ ],
+ "Hi there!": [
+  {
+   "type": "start",
+   "question": "Hi there!",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": false,
+   "ms": 426287,
+   "calls": [],
+   "reason": "User says \"Hi there!\" It's a greeting. According to developer instructions: For greetings, do NOT call tool, reply in one or two sentences. So respond politely."
+  },
+  {
+   "type": "answer",
+   "text": "Hello! How can I help you with anything about The Wandering Kettle café today?",
+   "ms": 426287
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "no file cited"
+    },
+    {
+     "rule": "no café facts without a search",
+     "ok": true,
+     "note": "answered without the tool and without café facts"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 426288
+  },
+  {}
  ]
 }

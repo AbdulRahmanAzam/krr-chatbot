@@ -1,0 +1,118 @@
+{
+"cmd": "cargo run --release --bin part-c -- \"Can I bring my dog to the café?\" \"Do you offer catering services for events?\"",
+"lines": [
+[
+0.833,
+"    Finished `release` profile [optimized] target(s) in 0.76s"
+],
+[
+0.862,
+"     Running `target\\release\\part-c.exe 'Can I bring my dog to the café?' 'Do you offer catering services for events?'`"
+],
+[
+1.962,
+"=== Part C: LLM + RAG through MCP — The Wandering Kettle ==="
+],
+[
+1.962,
+""
+],
+[
+2.003,
+"MCP server: \"wandering-kettle-mcp\" (stdio, child process) · protocol \"2025-06-18\""
+],
+[
+2.003,
+"LLM: Groq openai/gpt-oss-120b | Embeddings: Gemini gemini-embedding-2 (inside the MCP server)"
+],
+[
+2.003,
+"Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the best) · answer check"
+],
+[
+2.003,
+""
+],
+[
+2.003,
+"─── Q1: \"Can I bring my dog to the café? Do you offer catering services for events?\" (your question) ───"
+],
+[
+2.003,
+""
+],
+[
+4.296,
+"  1. Tool decision: call search_cafe for [\"dog policy pet allowed café\"]"
+],
+[
+4.296,
+"  2. MCP tools/call search_cafe → 2 chunk(s) kept, 1 dropped by the cutoff"
+],
+[
+4.296,
+"       [0.7197] faq.txt · ANIMALS"
+],
+[
+4.296,
+"       [0.6771] faq.txt · CAN I STAY AND WORK?"
+],
+[
+4.296,
+"       [0.6435] staff_handbook.txt (dropped)"
+],
+[
+4.296,
+""
+],
+[
+4.296,
+"  Answer:"
+],
+[
+4.296,
+""
+],
+[
+4.296,
+"    Yes—you can bring your dog, but it’s only allowed on the small terrace at the top of the stairs (dogs aren’t permitted inside the main room) (faq.txt)."
+],
+[
+4.296,
+"    "
+],
+[
+4.296,
+"    The documents we have don’t mention any catering services for events, so I can’t confirm whether we offer that (faq.txt)."
+],
+[
+4.296,
+""
+],
+[
+4.296,
+"  ✓ citations: cites only retrieved files: faq.txt"
+],
+[
+4.296,
+"  ✓ grounded: answer cites its sources"
+],
+[
+4.296,
+""
+],
+[
+4.296,
+""
+],
+[
+4.296,
+"Rule checks passed on 1/1 questions."
+],
+[
+4.296,
+"=== Part C complete ==="
+]
+],
+"exit": 0
+}

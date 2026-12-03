@@ -1,0 +1,106 @@
+[
+[
+"i1",
+"This is The Wandering Kettle: a café assistant in Rust, in four parts, running live."
+],
+[
+"i2",
+"We built this front end to show the back end at work: every step, and every agent it launches, appears live. Dark, rounded cards are our notes; behind them is the website."
+],
+[
+"a1",
+"Part A: RAG. Seven café documents become thirty-five sections, embedded by Gemini, and stored in Cue-drant."
+],
+[
+"a2",
+"I'll ask: can I get online while I study? The query is embedded, and a search agent compares it with all thirty-five stored chunks, by cosine similarity."
+],
+[
+"a3",
+"Only top K matches above the cutoff are kept, and readers pull the exact lines."
+],
+[
+"a4",
+"Notice, the F A Q never says online, or study. It says wireless internet. Keyword search found nothing. Semantic search matched the meaning."
+],
+[
+"a5",
+"Section chunking, our improvement, raised accuracy to ten out of ten, and cut the context by three quarters."
+],
+[
+"a6",
+"On the back end, cargo run part A prints the same evidence, live."
+],
+[
+"b1",
+"Part B exposes retrieval through M C P. Initialize agrees on a protocol."
+],
+[
+"b2",
+"Tools list discovers three tools, with schemas. Tools call invokes one: search cafe, oat milk, and the reply carries the same I D."
+],
+[
+"b3",
+"A file outside the list is refused. M C P standardizes discovery and calling; the search itself is our Rust code."
+],
+[
+"b4",
+"In the terminal, part B's demo runs the same exchange against both servers: raw JSON-RPC, and the official SDK."
+],
+[
+"c1",
+"Part C puts an L L M in charge: Grock gets the tools, and decides whether to search."
+],
+[
+"c2",
+"It calls search cafe over M C P, weak chunks are cut, the answer cites its file, and a check confirms it."
+],
+[
+"c3",
+"Different topics, different documents. Every answer grounded."
+],
+[
+"c4",
+"Catering isn't in the documents, so it says it doesn't have that information, instead of inventing it."
+],
+[
+"c5",
+"And an off-topic question is politely declined, with no tool call at all."
+],
+[
+"c6",
+"The terminal run of part C shows the same steps, and the checks passing."
+],
+[
+"d1",
+"Part D: a hand-written ReAct loop. The challenge: visiting with my cat, outdoor seating, food, and allergies."
+],
+[
+"d2",
+"Unlike a one-shot call, this repeats: the model thinks and picks a tool, our app runs it over M C P, and the observation goes back into the history."
+],
+[
+"d3",
+"It searches the pet policy, tries again for cats, then reads the allergen, menu and F A Q files, each step chosen from the last result."
+],
+[
+"d4",
+"It hits the eight-iteration limit, so it answers from what it found: what's confirmed, and what isn't mentioned, like cats."
+],
+[
+"d5",
+"In the terminal, part D's error checks: unknown tools, bad arguments and missing files all go back to the model as errors."
+],
+[
+"d6",
+"For the wifi question, it stops after three iterations, as soon as it has enough."
+],
+[
+"d7",
+"One limitation, which you just saw: repeated searches. Remembering past queries would fix that."
+],
+[
+"o1",
+"Retrieval, M C P, grounded answers, and a ReAct agent: live, end to end."
+]
+]

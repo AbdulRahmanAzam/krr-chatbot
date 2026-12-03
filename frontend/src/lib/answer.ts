@@ -18,7 +18,8 @@ export interface ReceiptRow {
   cites: string[];
 }
 
-const CITE = /\(([^()]*?\.txt[^()]*?)\)/g;
+// A citation is a .txt filename inside (…), […] or 【…】 (gpt-oss sometimes uses the last two).
+const CITE = /[(\[【]([^()[\]【】]*?\.txt[^()[\]【】]*?)[)\]】]/g;
 const PRICE = /\$\d+(?:\.\d{2})?(?:\s*[–-]\s*\$\d+(?:\.\d{2})?)?/;
 
 export const citedFiles = (text: string): string[] => {

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 30% 20%, #2B4A41, #0E241F 60%, #08140F); font-family: 'IBM Plex Mono', monospace; }
+  .win { position: absolute; left: 60px; top: 44px; width: 1800px; height: 992px; border-radius: 16px; overflow: hidden;
+         background: #0C1210; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); }
+  .bar { height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: #18211D; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .dots span { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 7px; }
+  .tab { font: 600 15px/1 'Schibsted Grotesk'; color: #E6EFE9; background: #0C1210; padding: 11px 18px; border-radius: 10px 10px 0 0; margin-top: 12px; }
+  .badge { margin-left: auto; font: 600 14px/1 'Schibsted Grotesk'; color: #0E241F; background: #F2C14E; padding: 8px 14px; border-radius: 999px; }
+  .clock { font: 500 14px/1 'IBM Plex Mono'; color: #8FA39A; }
+  .body { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; padding: 18px 26px; overflow: hidden; }
+  .line { font: 400 17.5px/26px 'IBM Plex Mono', monospace; color: #D7E2DB; white-space: pre; overflow: hidden; text-overflow: ellipsis; height: 26px; }
+  .prompt { color: #6FD69B; } .cmd { color: #FFFFFF; font-weight: 500; }
+  .hdr { color: #F2C14E; font-weight: 600; } .ok { color: #6FD69B; } .bad { color: #FF8A73; } .out { color: #8FC7FF; } .in { color: #CDB2F5; }
+  .dim { color: #7E9289; } .wait { color: #F2C14E; }
+  .caret { display: inline-block; width: 10px; height: 20px; background: #6FD69B; vertical-align: -3px; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><span class="dots"><span style="background:#FF5F57"></span><span style="background:#FEBC2E"></span><span style="background:#28C840"></span></span>
+    <span class="tab" id="tab"></span><span class="clock" id="clock"></span><span class="badge" id="badge"></span></div>
+  <div class="body" id="body"></div>
+</div>
+<script>
+const T = window.TERM;               // {cmd, lines:[[t,text]], label}
+const TYPE0 = 0.5, CPS = 26;         // typing starts at 0.5 s, 26 characters per second
+const ENTER = TYPE0 + T.cmd.length / CPS + 0.35;
+document.getElementById('tab').textContent = 'Terminal · ~/ai-eng-a3';
+document.getElementById('badge').textContent = T.label;
+const body = document.getElementById('body');
+const ROWS = Math.floor((992 - 52 - 36) / 26);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function cls(s) {
+  if (/^\s*(Compiling|Finished|Running)\b/.test(s)) return 'dim';
+  if (/^\s*(═|─|===|\[\d+\/\d+\]|Scenario|─── )/.test(s) || /^=== /.test(s)) return 'hdr';
+  if (/⏳|Rate limited/.test(s)) return 'wait';
+  if (/✗|ERROR|error/.test(s) && !/✓/.test(s)) return 'bad';
+  if (/✓/.test(s)) return 'ok';
+  if (/^\s*→/.test(s)) return 'out';
+  if (/^\s*←/.test(s)) return 'in';
+  return '';
+}
+const PROMPT = '<span class="prompt">~/ai-eng-a3 $</span> ';
+window.render = (t) => {
+  const typed = Math.max(0, Math.min(T.cmd.length, Math.floor((t - TYPE0) * CPS)));
+  const rows = [];
+  const caret = t < ENTER && Math.floor(t * 2) % 2 === 0 ? '<span class="caret"></span>' : (t < ENTER ? '' : '');
+  rows.push(`<div class="line">${PROMPT}<span class="cmd">${esc(T.cmd.slice(0, typed))}</span>${caret}</div>`);
+  const since = t - ENTER;
+  for (const [lt, text] of T.lines) {
+    if (lt > since) break;
+    rows.push(`<div class="line ${cls(text)}">${esc(text) || ' '}</div>`);
+  }
+  const done = since > T.lines[T.lines.length - 1][0] + 0.3;
+  if (done) rows.push(`<div class="line">${PROMPT}<span class="caret"></span></div>`);
+  body.innerHTML = rows.slice(-ROWS).join('');
+  document.getElementById('clock').textContent = since > 0 ? `running · ${since.toFixed(1)} s` : '';
+};
+window.ENTER = ENTER;
+</script>
+</body>
+</html>
