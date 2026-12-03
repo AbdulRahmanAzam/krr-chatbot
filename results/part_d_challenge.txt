@@ -1,0 +1,45 @@
+=== Part D: ReAct Agent — The Wandering Kettle ===
+
+LLM: Groq openai/gpt-oss-120b | Embeddings: Gemini gemini-embedding-2
+Tools (from the MCP server's tools/list): search_cafe, list_sources, get_document
+Max iterations per question: 8
+
+════════════════════════════════════════════════════════════
+  Scenario 1: Your question
+  Q: "I'm visiting with my cat. Do you have outdoor seating, what food options are there, and are there any allergy considerations I should know about?"
+
+  [Iteration 1/8]
+    💭 We need to answer: outdoor seating availability (cat-friendly?), food options, allergy considerations. Must search docs. Plan: three parts: outdoor seating, food options, allergy considerations. Use search_cafe for each. Then compile answer citing sources.
+    🔧 Tool: search_cafe({"query":"outdoor seating cat friendly Wandering Kettle","top_k":5})
+    👁 Result: [   {     "score": 0.6906898021697998,     "source": "faq.txt",     "chunk_index": 0,     "content": "The Wandering Kettle - Questions We Get Asked\n\nCAN I STAY AND WORK?\nYes, on most days. We ask f...
+
+  [Iteration 2/8]
+    💭 We need info about outdoor seating, food options, allergy considerations. Need to search for outdoor seating, food menu, allergy info. Let's search each.
+    🔧 Tool: search_cafe({"query":"outdoor seating Wandering Kettle patio","top_k":5})
+    👁 Result: [   {     "score": 0.6879878640174866,     "source": "faq.txt",     "chunk_index": 0,     "content": "The Wandering Kettle - Questions We Get Asked\n\nCAN I STAY AND WORK?\nYes, on most days. We ask f...
+
+  [Iteration 3/8]
+    ⏳ Rate limited, waiting 861s...
+    💭 The user asks: "I'm visiting with my cat. Do you have outdoor seating, what food options are there, and are there any allergy considerations I should know about?" Need to find info about outdoor seating, food options, allergy considerations. We have not yet found relevant docs. Need to search for outdoor seating, maybe "patio", "terrace", "outside". Also food options: menu files. Allergy considerations: maybe "allergy", "nut free", "gluten". Let's search.
+    🔧 Tool: search_cafe({"query":"outdoor seating patio Wandering Kettle","top_k":10})
+      (top_k 10 capped at 5)
+    👁 Result: [   {     "score": 0.5981452465057373,     "source": "faq.txt",     "chunk_index": 1,     "content": "The Wandering Kettle - Questions We Get Asked\n\nIS THERE WIRELESS INTERNET?\nYes. The network is ...
+
+  [Iteration 4/8]
+    💭 The searches didn't find outdoor seating info. Maybe the documents use "terrace" or "patio". Let's search for "terrace" or "patio".
+    🔧 Tool: search_cafe({"query":"terrace Wandering Kettle","top_k":10})
+      (top_k 10 capped at 5)
+    👁 Result: [   {     "score": 0.6990963220596313,     "source": "story.txt",     "chunk_index": 1,     "content": "The Wandering Kettle - How This Place Started\n\nTHE NAME\nThe kettle came from her grandmother'...
+
+  [Iteration 5/8]
+    ⏳ Rate limited, waiting 389s...
+    ⏳ Rate limited, waiting 334s...
+    ⏳ Rate limited, waiting 311s...
+    💭 We need answer: outdoor seating, food options, allergy considerations. We have info about animals: dogs welcome on small terrace. Not about cats. Need to see if cats allowed. Search cat.
+    🔧 Tool: search_cafe({"query":"cats allowed Wandering Kettle","top_k":10})
+      (top_k 10 capped at 5)
+    👁 Result: [   {     "score": 0.7462888956069946,     "source": "faq.txt",     "chunk_index": 0,     "content": "The Wandering Kettle - Questions We Get Asked\n\nCAN I STAY AND WORK?\nYes, on most days. We ask f...
+
+  [Iteration 6/8]
+Error: Groq rate limit (daily token quota) reached; it resets in about 24 min
+exit 1

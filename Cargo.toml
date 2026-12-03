@@ -1,0 +1,39 @@
+[package]
+name = "wandering-kettle"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "part-a"
+path = "src/bin/part_a.rs"
+
+[[bin]]
+name = "part-b"
+path = "src/bin/part_b.rs"
+
+[[bin]]
+name = "part-c"
+path = "src/bin/part_c.rs"
+
+[[bin]]
+name = "part-d"
+path = "src/bin/part_d.rs"
+
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+dotenvy = "0.15.7"
+futures-util = "0.3.34"
+qdrant-client = "1.20.0"
+reqwest = { version = "0.13.5", features = ["json"] }
+rmcp = { version = "3.12.1", features = ["server", "client", "transport-io", "transport-child-process", "macros"] }
+schemars = "1.2.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+tokio = { version = "1.54.1", features = ["full"] }
+tokio-stream = "0.1.19"
+tower-http = { version = "0.7.1", features = ["fs", "cors"] }

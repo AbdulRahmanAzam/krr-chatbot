@@ -1,0 +1,399 @@
+=== Part D: ReAct Agent — The Wandering Kettle ===
+
+LLM: Groq openai/gpt-oss-120b | Embeddings: Gemini gemini-embedding-2
+Tools (from the MCP server's tools/list): search_cafe, list_sources, get_document
+Max iterations per question: 8
+
+════════════════════════════════════════════════════════════
+  Scenario 1: Challenge test: several dependent and complementary lookups
+  Q: "I'm visiting with my cat. Do you have outdoor seating, what food options are there, and are there any allergy considerations I should know about?"
+
+  [Iteration 1/8]
+    💭 We need to answer about outdoor seating, food options, allergy considerations. Must use tools to find info. First list sources.
+    🔧 Tool: list_sources({})
+    👁 Result: [   {     "filename": "allergens.txt",     "characters": 1618   },   {     "filename": "faq.txt",     "characters": 1642   },   {     "filename": "hours_access.txt",     "characters": 1277   },   {   ...
+
+  [Iteration 2/8]
+    💭 We need to answer: outdoor seating with cat? Food options? Allergy considerations.
+    
+    We need to search relevant docs: maybe faq.txt for pet policy, outdoor seating. Also hours_access.txt for seating. Food options in menu_food.txt. Allergy considerations in allergens.txt.
+    
+    Let's search faq for cat, outdoor seating.
+    🔧 Tool: search_cafe({"query":"cat outdoor seating pet policy","top_k":5})
+    👁 Result: [   {     "score": 0.6402851343154907,     "source": "faq.txt",     "chunk_index": 5,     "content": "The Wandering Kettle - Questions We Get Asked\n\nANIMALS\nDogs are welcome on the small terrace at...
+
+  [Iteration 3/8]
+    💭 We need outdoor seating and cat policy. The faq says dogs are welcome on the small terrace, but not inside. No mention of cats. Need to check other docs maybe hours_access or staff_handbook. Search cat.
+    🔧 Tool: search_cafe({"query":"cat policy","top_k":5})
+    👁 Result: [   {     "score": 0.5792617797851562,     "source": "staff_handbook.txt",     "chunk_index": 2,     "content": "The Wandering Kettle - Notes for Staff\n\nSHIFTS\nTwo people on the floor at all times,...
+
+  [Iteration 4/8]
+    💭 We need answer: outdoor seating, food options, allergy considerations. Need to find info on outdoor seating (likely from faq about dogs on terrace). Also maybe hours_access for outdoor seating? Let's search for "outdoor"
+    🔧 Tool: search_cafe({"query":"outdoor seating","top_k":5})
+    👁 Result: [   {     "score": 0.6451859474182129,     "source": "faq.txt",     "chunk_index": 2,     "content": "The Wandering Kettle - Questions We Get Asked\n\nPOWER OUTLETS\nThere are six sockets along the wi...
+
+  [Iteration 5/8]
+    💭 We need to answer: outdoor seating, food options, allergy considerations. Need to find info on outdoor seating (maybe terrace). The faq says dogs welcome on small terrace at top of stairs, not inside. That implies outdoor seating exists (small terrace). Need to confirm if cats allowed? Not mentioned. So we can say cats not mentioned; policy only mentions dogs and assistance animals. So likely cats not allowed. Provide answer.
+    
+    Food options: need to list food items from menu_food.txt. Let's retrieve that.
+    🔧 Tool: get_document({"filename":"menu_food.txt"})
+    👁 Result: The Wandering Kettle - Food Menu  ALL DAY PLATES  Soft scrambled eggs on sourdough - $6.20 Mushroom toast with thyme - $6.60 Soup of the day with bread - $5.40 Rice porridge with pickled plum - $5.00 ...
+
+  [Iteration 6/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need answer: outdoor seating, food options, allergy considerations. Need info about outdoor seating: from faq about animals mentions small terrace at top of stairs. That's outdoor seating. Also maybe other doc mentions seating. Let's search for "terrace" or "outdoor".
+    🔧 Tool: search_cafe({"query":"terrace outdoor seating","top_k":5})
+    👁 Result: [   {     "score": 0.5985580682754517,     "source": "faq.txt",     "chunk_index": 5,     "content": "The Wandering Kettle - Questions We Get Asked\n\nANIMALS\nDogs are welcome on the small terrace at...
+
+  [Iteration 7/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    ⏳ Rate limited, waiting 12s...
+    💭 We need to answer: outdoor seating, food options, allergy considerations. Need info on outdoor seating (terrace). We have info: dogs welcome on small terrace at top of stairs, not inside. No mention of cats. So we can say cats not mentioned; policy likely same as dogs? But we must not assume. We should state that documents mention dogs allowed on terrace, cats not mentioned.
+    
+    Food options: need list from menu_food.txt. Provide categories: all day plates, sandwiches, pastry case. Provide items.
+    
+    Allergy considerations: need allergens.txt. Let's open it.
+    🔧 Tool: get_document({"filename":"allergens.txt"})
+    👁 Result: The Wandering Kettle - Ingredients and Dietary Notes  PLEASE TELL US  Tell the person at the register before you order. The kitchen is small and we would rather adjust a dish than apologise for one.  ...
+
+  [Iteration 8/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    ⏳ Rate limited, waiting 12s...
+    💭 We need to answer: visiting with cat, do you have outdoor seating, what food options are there, and any allergy considerations.
+    
+    We have info about animals: dogs welcome on small terrace, cats not mentioned. So we can say cats are not mentioned; policy only mentions dogs allowed on terrace, assistance animals anywhere. No explicit cat policy, so likely not allowed. Should state that documents do not mention cats.
+    
+    Outdoor seating: small terrace at top of stairs is outdoor seating. So yes.
+    
+    Food options: need to list food menu items. Use menu_food.txt content. Provide categories: All day plates, Sandwiches, Pastry case.
+    
+    Allergy considerations: Use allergens.txt. Summarize: milk alternatives, dairy in certain items, wheat/gluten, nuts, animal products, eggs, cross-contamination note.
+    
+    We should cite sources: faq.txt for outdoor seating and animal policy, menu_food.txt for food options, allergens.txt for allergy considerations.
+    
+    Let's gather exact text for outdoor seating: from faq.txt chunk 5. Let's open that doc to cite.
+    🔧 Tool: get_document({"filename":"faq.txt"})
+    👁 Result:  The Wandering Kettle - Questions We Get Asked  CAN I STAY AND WORK?  Yes, on most days. We ask for one order every ninety minutes, and we ask you to move to a smaller table if the room fills up. On F...
+
+  [Limit] 8 iterations reached; asking for a final answer from the evidence
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+  ┌─ Final Answer ─────────────────────────────────────
+  │ **Outdoor seating**  
+  │ - The café has a **small terrace** at the top of the stairs that can be used for outdoor seating. Dogs are explicitly welcome there, and a water bowl is provided. (faq.txt)  
+  │ - The documents do **not mention cats** – there is no information about whether cats are allowed on the terrace or inside the café.
+  │ 
+  │ **Food options**  
+  │ - **All‑day plates** – scrambled eggs on sourdough, mushroom toast with thyme, soup of the day with bread, rice porridge with pickled plum.  
+  │ - **Sandwiches** – ham & comté, roasted vegetable & hummus, egg salad, tuna & cucumber.  
+  │ - **Pastry case** – croissant, almond croissant, cinnamon roll, lemon poppy‑seed cake, banana bread. (menu_food.txt)
+  │ 
+  │ **Allergy considerations**  
+  │ - **Milk** – oat and soy milk are available for drinks; the thick drinking chocolate contains dairy and cannot be changed. Banana bread and lemon poppy‑seed cake contain butter; the roasted‑vegetable sandwich and rice porridge are dairy‑free. (allergens.txt)  
+  │ - **Wheat/Gluten** – No gluten‑free bread is offered. Rice porridge and soup of the day are usually safe, but the soup may use barley‑based stock, so ask on the day. All pastries contain wheat. (allergens.txt)  
+  │ - **Nuts** – Almond croissants contain almond paste and are prepared on the same surface as other pastries; severe nut allergies cannot be guaranteed safe. No peanuts are used. (allergens.txt)  
+  │ - **Animal products** – Plant‑based options include the roasted‑vegetable & hummus sandwich, mushroom toast (if butter is omitted), rice porridge, and the yuzu soda; most soups are also plant‑based but not always. (allergens.txt)  
+  │ - **Eggs** – Egg salad, scrambled eggs, and the egg wash on croissants and cinnamon rolls contain eggs. (allergens.txt)  
+  │ - **Cross‑contamination** – The kitchen uses a single preparation surface, oven and sink, so no item can be guaranteed free of traces of the allergens listed. (allergens.txt)
+  │ 
+  │ **What the documents do not cover**  
+  │ - Whether cats are permitted on the terrace or inside the café.  
+  │ - Any specific seating arrangements or restrictions for cats.  
+  │ - Additional allergy information beyond milk, wheat, nuts, animal products and eggs (e.g., soy, sesame, etc.) is not provided.
+  └───────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════
+  Scenario 2: Multi-tool: food and drink menus
+  Q: "What are the cheapest items I can get — both food and drinks?"
+
+  [Iteration 1/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need to answer: cheapest items (food and drinks) at The Wandering Kettle café. Must use tools to search documents. Likely there are menu documents: menu_food.txt, menu_drinks.txt, maybe pricing. Let's list sources.
+    🔧 Tool: list_sources({})
+    👁 Result: [   {     "filename": "allergens.txt",     "characters": 1618   },   {     "filename": "faq.txt",     "characters": 1642   },   {     "filename": "hours_access.txt",     "characters": 1277   },   {   ...
+
+  [Iteration 2/8]
+    💭 We need cheapest items both food and drinks. Need to search menu_food and menu_drinks for items with lowest price. Let's get those documents.
+    🔧 Tool: get_document({"filename":"menu_food.txt"})
+    👁 Result: The Wandering Kettle - Food Menu  ALL DAY PLATES  Soft scrambled eggs on sourdough - $6.20 Mushroom toast with thyme - $6.60 Soup of the day with bread - $5.40 Rice porridge with pickled plum - $5.00 ...
+
+  [Iteration 3/8]
+    💭 We need cheapest items both food and drinks. We have food menu. Need drinks menu.
+    🔧 Tool: get_document({"filename":"menu_drinks.txt"})
+    👁 Result: The Wandering Kettle - Drink Menu  ESPRESSO BAR  Espresso - $2.80 Americano - $3.20 Flat White - $4.00 Cafe Latte - $4.20 Mocha - $4.60  Every espresso drink is pulled from our house blend, "Harbour F...
+
+  [Iteration 4/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+
+  ┌─ Final Answer ─────────────────────────────────────
+  │ **Cheapest food item**
+  │ 
+  │ - **Croissant – $2.50** (menu_food.txt)  
+  │ 
+  │   *The pastry case lists the croissant at $2.50, which is lower than any sandwich, plate or other pastry.*
+  │ 
+  │ **Cheapest drink item**
+  │ 
+  │ - **Refill of the day’s brewed coffee – $1.00** (menu_drinks.txt)  
+  │ 
+  │   *Under “BREWED COFFEE” the refill is priced at $1.00, cheaper than any espresso, tea or other beverage.*
+  │ 
+  │ **Other low‑price options (for reference)**  
+  │ 
+  │ - Food: Banana bread $2.80, Lemon poppy‑seed cake $2.90.  
+  │ - Drinks: Espresso $2.80, Genmaicha $3.40, Chamomile with honey $3.50.  
+  │ 
+  │ So, the absolute cheapest items you can order are the **croissant ($2.50)** for food and the **refill of the day’s brewed coffee ($1.00)** for drinks.
+  └───────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════
+  Scenario 3: Dependent steps: opening hours, then vegan options
+  Q: "I'm vegan and free on Wednesday — can I visit and what can I eat?"
+
+  [Iteration 1/8]
+    ⏳ Rate limited, waiting 4s...
+    💭 We need to answer: Is the cafe open on Wednesday? And what vegan options are available.
+    
+    We need to search documents: likely there is an opening hours document, maybe "hours.txt" or similar. Also menu documents: "menu_food.txt", "menu_drinks.txt". Let's list sources.
+    🔧 Tool: list_sources({})
+    👁 Result: [   {     "filename": "allergens.txt",     "characters": 1618   },   {     "filename": "faq.txt",     "characters": 1642   },   {     "filename": "hours_access.txt",     "characters": 1277   },   {   ...
+
+  [Iteration 2/8]
+    ⏳ Rate limited, waiting 4s...
+    💭 We need to answer: "I'm vegan and free on Wednesday — can I visit and what can I eat?" Need to check hours (open on Wednesday?) and vegan options in food menu. Also maybe FAQ about vegan options. Use search.
+    
+    Search hours_access for Wednesday.
+    🔧 Tool: search_cafe({"query":"Wednesday opening hours","top_k":5})
+    👁 Result: [   {     "score": 0.7320106625556946,     "source": "hours_access.txt",     "chunk_index": 0,     "content": "The Wandering Kettle - Hours and Directions\n\nWHEN WE ARE OPEN\nMonday: 8:00 to 18:00\nT...
+
+  [Iteration 3/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need to answer: "I'm vegan and free on Wednesday — can I visit and what can I eat?" Need to check opening hours (Wednesday closed). Also need vegan options from menu_food.txt and possibly allergens.txt. Let's search vegan.
+    🔧 Tool: search_cafe({"query":"vegan","top_k":10})
+    👁 Result: [   {     "score": 0.6829924583435059,     "source": "allergens.txt",     "chunk_index": 4,     "content": "The Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT ANIMAL PRODUCTS\nFully plant...
+
+  [Iteration 4/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need to answer: "I'm vegan and free on Wednesday — can I visit and what can I eat?" Need to check if open Wednesday (hours). From hours_access: Wednesday closed. So cannot visit on Wednesday. Also need vegan options from menu. We have vegan items listed in allergens: roasted vegetable and hummus sandwich, mushroom toast (if leave off butter), rice porridge, yuzu soda, possibly soup of the day sometimes vegan. Need to check menu_food for vegan items. Let's open menu_food fully.
+    🔧 Tool: get_document({"filename":"menu_food.txt"})
+    👁 Result: The Wandering Kettle - Food Menu  ALL DAY PLATES  Soft scrambled eggs on sourdough - $6.20 Mushroom toast with thyme - $6.60 Soup of the day with bread - $5.40 Rice porridge with pickled plum - $5.00 ...
+
+  [Iteration 5/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need to answer: "I'm vegan and free on Wednesday — can I visit and what can I eat?" Need to check opening hours: Wednesday closed. So cannot visit. Also list vegan options. From allergens.txt we have vegan items: roasted vegetable and hummus sandwich, mushroom toast (if leave off butter), rice porridge, yuzu soda (drink). Also menu_food shows vegan items: mushroom toast (but butter optional), roasted vegetable and hummus sandwich, rice porridge, soup of the day (maybe vegan some days). Also need to note cross-contamination warnings. Provide answer citing sources.
+    
+    We need to get allergens.txt for vegan list.
+    🔧 Tool: get_document({"filename":"allergens.txt"})
+    👁 Result: The Wandering Kettle - Ingredients and Dietary Notes  PLEASE TELL US  Tell the person at the register before you order. The kitchen is small and we would rather adjust a dish than apologise for one.  ...
+
+  [Iteration 6/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    ⏳ Rate limited, waiting 12s...
+    💭 We need to answer: "I'm vegan and free on Wednesday — can I visit and what can I eat?" Need to check opening hours: Wednesday closed. So cannot visit on Wednesday. Provide vegan options available (when open). Use menu and allergens to list vegan items. Vegan means no animal products. According to allergens: fully plant based at the moment: roasted vegetable and hummus sandwich, mushroom toast if we leave off butter, rice porridge, yuzu soda, most days soup. Also need to check menu for those items: roasted vegetable and hummus sandwich is in sandwiches list. Mushroom toast is an all day plate (mushroom toast with thyme). Rice porridge is all day plate. Soup may be vegan depending on stock; note may contain barley. Also yuzu soda likely in drinks menu (not retrieved yet). Let's get drinks menu.
+    🔧 Tool: search_cafe({"query":"yuzu soda","top_k":5})
+    👁 Result: [   {     "score": 0.5739870071411133,     "source": "menu_drinks.txt",     "chunk_index": 2,     "content": "The Wandering Kettle - Drink Menu\n\nTEA AND OTHER THINGS\nAssam with steamed milk - $3.60...
+
+  [Iteration 7/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    ⏳ Rate limited, waiting 12s...
+    ⏳ Rate limited, waiting 16s...
+
+  ┌─ Final Answer ─────────────────────────────────────
+  │ **Can you visit on Wednesday?**  
+  │ No. The café is closed every Wednesday because the coffee‑roasting takes place that day. (hours_access.txt)
+  │ 
+  │ **Vegan‑friendly choices you can order on a day the café is open**
+  │ 
+  │ | Category | Vegan items (as listed) | Notes |
+  │ |----------|------------------------|-------|
+  │ | **Food – Sandwiches** | Roasted vegetable & hummus sandwich – $5.60 | Fully plant‑based (allergens.txt) |
+  │ | **Food – Toast** | Mushroom toast – $6.60 (ask to leave off the butter) | Can be made vegan if butter is omitted (allergens.txt) |
+  │ | **Food – Porridge** | Rice porridge with pickled plum – $5.00 | No dairy (allergens.txt) |
+  │ | **Food – Soup** | Soup of the day – $5.40 | “Most days the soup is plant‑based, but not always” – ask the staff on the day (allergens.txt) |
+  │ | **Drinks** | Yuzu soda – $3.90 | Listed as plant‑based (menu_drinks.txt; allergens.txt) |
+  │ | **Other drinks** | Any espresso made with oat or soy milk (no dairy) – $3.60‑$4.80 | Oat and soy milk are free‑of‑charge (allergens.txt) |
+  │ 
+  │ **Caveat:** The kitchen uses a single preparation surface and shared oven, so the café cannot guarantee any item is completely free of trace animal products or other allergens. If you need strict separation, let the staff know before ordering (allergens.txt).
+  └───────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════
+  Scenario 4: Deep retrieval: staff handbook procedures
+  Q: "What guidelines do staff follow for opening and closing the café?"
+
+  [Iteration 1/8]
+    💭 We need to answer: "What guidelines do staff follow for opening and closing the café?" Need to search documents. Likely there is an operations manual or staff handbook. Use search.
+    🔧 Tool: search_cafe({"query":"opening and closing guidelines staff","top_k":5})
+    👁 Result: [   {     "score": 0.7119507789611816,     "source": "staff_handbook.txt",     "chunk_index": 1,     "content": "The Wandering Kettle - Notes for Staff\n\nCLOSING\nLast order is fifteen minutes before...
+
+  [Iteration 2/8]
+    💭 We have opening and closing guidelines in staff_handbook.txt. Need to answer: "What guidelines do staff follow for opening and closing the café?" Provide details from the document. Should cite staff_handbook.txt for opening and closing sections. Possibly also mention other relevant guidelines? The question only asks opening and closing. So summarize opening steps and closing steps.
+    
+    Let's retrieve full document for completeness.
+    🔧 Tool: get_document({"filename":"staff_handbook.txt"})
+    👁 Result: The Wandering Kettle - Notes for Staff  OPENING  Arrive forty minutes before the door opens. Switch on the espresso machine first, because it needs half an hour to come up to pressure. While it heats:...
+
+  [Iteration 3/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+
+  ┌─ Final Answer ─────────────────────────────────────
+  │ **Opening guidelines (from *staff_handbook.txt*)**
+  │ 
+  │ 1. Arrive **40 minutes before the doors open**.  
+  │ 2. **Switch on the espresso machine first** – it needs about half an hour to reach pressure.  
+  │ 3. While the machine heats:  
+  │    * Grind a first dose and discard it.  
+  │    * Wipe down the window bench.  
+  │    * Fill the water jug.  
+  │    * Put the slate outside.  
+  │    * Count the cash float in the register (the float is $300 in mixed coins and notes).  
+  │ 4. **Check the grinder setting** with a test shot: aim for ~30 g out of 18 g in ~28 seconds, adjusting for humidity if needed.
+  │ 
+  │ **Closing guidelines (from *staff_handbook.txt*)**
+  │ 
+  │ 1. The **last order is taken 15 minutes before the posted closing time**.  
+  │ 2. After the final customer leaves:  
+  │    * **Back‑flush the espresso machine**.  
+  │    * **Empty and rinse the drip tray**.  
+  │    * **Run the grinder empty**.  
+  │    * **Wipe the steam wands**.  
+  │    * **Take the cash to the safe upstairs**.  
+  │    * **Put any milk that won’t last until the next day into the staff fridge**.  
+  │ 3. **Turn the water heater off at the wall** (it has been left on before and is costly).
+  │ 
+  │ ---
+  │ 
+  │ **What the documents do not mention**
+  │ 
+  │ - Specific duties for cleaning other areas (floors, restrooms, etc.).  
+  │ - Procedures for opening/closing the POS system or inventory checks.  
+  │ - Any checklist for securing doors, lights, or alarms beyond the water heater.  
+  │ 
+  │ All the above steps are directly taken from the staff handbook (staff_handbook.txt).
+  └───────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════
+  Scenario 5: Cross-document reasoning
+  Q: "Compare the café's story with its allergen policy — what do they have in common?"
+
+  [Iteration 1/8]
+    💭 We need to compare the café's story with its allergen policy, find common elements. Must use tools to retrieve documents: likely there is a story document (maybe "about_us.txt" or "cafe_story.txt") and an allergen policy document (maybe "allergen_policy.txt" or "policy_allergens.txt").
+    
+    First list sources.
+    🔧 Tool: list_sources({})
+    👁 Result: [   {     "filename": "allergens.txt",     "characters": 1618   },   {     "filename": "faq.txt",     "characters": 1642   },   {     "filename": "hours_access.txt",     "characters": 1277   },   {   ...
+
+  [Iteration 2/8]
+    💭 We need to compare the café's story (story.txt) with its allergen policy (allergens.txt) and find common elements. So we need to retrieve both documents.
+    🔧 Tool: get_document({"filename":"story.txt"})
+    👁 Result: The Wandering Kettle - How This Place Started  THE OWNER  Mira Halloran opened the room above the bicycle shop in the spring of 2016. She had spent eleven years as a structural engineer and left after...
+
+  [Iteration 3/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need to compare the café's story with its allergen policy — what do they have in common? Need to get allergens.txt.
+    🔧 Tool: get_document({"filename":"allergens.txt"})
+    👁 Result: The Wandering Kettle - Ingredients and Dietary Notes  PLEASE TELL US  Tell the person at the register before you order. The kitchen is small and we would rather adjust a dish than apologise for one.  ...
+
+  [Iteration 4/8]
+    ⏳ Rate limited, waiting 4s...
+
+  ┌─ Final Answer ─────────────────────────────────────
+  │ **What the two documents share**
+  │ 
+  │ | Aspect | Story (story.txt) | Allergen policy (allergens.txt) | Common point |
+  │ |--------|-------------------|----------------------------------|--------------|
+  │ | **Transparency about limits** | The owner explains that the café “has never been used to make anything” (the kettle) and that the space is “small” – the business is deliberately modest and does not plan to expand. | The allergen note repeatedly tells customers to “tell the person at the register before you order” and explains that, because the kitchen is tiny and everything is handled together, the café “cannot describe any item as free from traces” of allergens. | Both texts are upfront about the café’s **small‑scale operation and the practical limits that come with it**, choosing to be honest with customers rather than over‑promise. |
+  │ | **Emphasis on communication with staff** | The story describes the owner’s hands‑on approach (“work where the result of the day was visible by the end of the day”) and the close relationship with the neighbour bike‑shop owner who holds the spare key. | The allergen policy explicitly asks patrons to “tell the person at the register before you order” so the kitchen can adjust dishes. | Both sections stress the importance of **direct communication** between customers (or neighbours) and staff to make things work smoothly. |
+  │ | **Focus on the physical space being “small”** | “The small drum roaster in the basement…”, “The kitchen is small” (implied by the owner’s description of the limited setup). | “One preparation surface, one oven, one small sink… Everything is handled near everything else.” | Both documents highlight that the café operates in a **compact, single‑room environment**, which shapes how they run the business and handle food. |
+  │ 
+  │ **What the documents do *not* mention together**
+  │ 
+  │ - The story does not list any specific dietary restrictions (milk, wheat, nuts, etc.).
+  │ - The allergen policy does not discuss the café’s origin, the kettle’s history, or the neighbourhood bike shop. 
+  │ 
+  │ In short, the café’s story and its allergen policy are united by a shared theme of **honest, open communication about the limits of a small, locally‑focused operation**. (story.txt; allergens.txt)
+  └───────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════
+  Scenario 6: Partial info: WiFi is documented, private rooms are not
+  Q: "What is the WiFi password and can I book a private room?"
+
+  [Iteration 1/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+    💭 We need to answer about WiFi password and private room booking. Must search documents. Use search_cafe for WiFi password. Also private room info.
+    🔧 Tool: search_cafe({"query":"WiFi password","top_k":5})
+    👁 Result: [   {     "score": 0.6938459873199463,     "source": "faq.txt",     "chunk_index": 1,     "content": "The Wandering Kettle - Questions We Get Asked\n\nIS THERE WIRELESS INTERNET?\nYes. The network is ...
+
+  [Iteration 2/8]
+    ⏳ Rate limited, waiting 4s...
+    💭 We have WiFi password info: network kettle-guest, password printed on back of paper coaster under cup, changes monthly. Need also about booking a private room. Search.
+    🔧 Tool: search_cafe({"query":"private room booking","top_k":10})
+    👁 Result: [   {     "score": 0.561039924621582,     "source": "faq.txt",     "chunk_index": 0,     "content": "The Wandering Kettle - Questions We Get Asked\n\nCAN I STAY AND WORK?\nYes, on most days. We ask fo...
+
+  [Iteration 3/8]
+    ⏳ Rate limited, waiting 4s...
+    ⏳ Rate limited, waiting 8s...
+
+  ┌─ Final Answer ─────────────────────────────────────
+  │ **Wi‑Fi**  
+  │ The café’s guest network is **kettle‑guest**. The password isn’t printed anywhere publicly; it’s written on the back of the paper coaster under your cup and is changed each month. (faq.txt)
+  │ 
+  │ **Private‑room booking**  
+  │ The documents do not mention a private room that can be booked. The only reservation policy listed is that the café does **not** take reservations for parties of one or two, but for groups of **five or more** you can send a message the day before and they will hold the long window table for you. (faq.txt)
+  └───────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════
+  Error handling
+
+  ✓ invalid tool name: order_pizza({"size": "large"})
+      → returned to the LLM: Error: unknown tool 'order_pizza'. Available tools: search_cafe, list_sources, get_document.
+  ✓ malformed JSON arguments: search_cafe({"query": "dogs")
+      → returned to the LLM: Error: arguments for search_cafe are not valid JSON (EOF while parsing an object at line 1 column 16). Send an object such as {"query": "..."}.
+  ✓ arguments not an object: get_document(["faq.txt"])
+      → returned to the LLM: Error: arguments for get_document must be a JSON object, got: ["faq.txt"]
+  ✓ missing required argument: search_cafe({})
+      → returned to the LLM: Error: -32602: Missing required param: query
+  ✓ path traversal: get_document({"filename": "../.env"})
+      → returned to the LLM: Error: -32602: Invalid filename: ../.env (use a name from list_sources, e.g. menu_drinks.txt)
+  ✓ file that does not exist: get_document({"filename": "wine_list.txt"})
+      → returned to the LLM: Error: -32602: Document not found: wine_list.txt (call list_sources to see the available files)
+
+  Max iterations: a run limited to 1 step must still end with an answer.
+  [Iteration 1/1]
+    ⏳ Rate limited, waiting 4s...
+    💭 We need to list all drinks with price, then all food items with price. Must use tools to get menu. Likely there are documents like menu_drinks.txt, menu_food.txt, maybe combined menu.txt. Let's list sources.
+    🔧 Tool: list_sources({})
+    👁 Result: [   {     "filename": "allergens.txt",     "characters": 1618   },   {     "filename": "faq.txt",     "characters": 1642   },   {     "filename": "hours_access.txt",     "characters": 1277   },   {   ...
+
+  [Limit] 1 iterations reached; asking for a final answer from the evidence
+    ⏳ Rate limited, waiting 4s...
+  ┌─ Final Answer ─────────────────────────────────────
+  │ I’m unable to provide the requested lists because the contents of the menu files have not been retrieved.
+  │ 
+  │ - The repository contains **menu_drinks.txt** and **menu_food.txt**, which presumably list the drinks and food items with their prices, but their contents were not opened or displayed in the tool results that are available to me (the only tool output so far is the list of filenames).  
+  │ - Consequently, I have no information about the specific drink names, food names, or their prices to report.
+  │ 
+  │ **What is covered by the available documents:**  
+  │ - The existence of the two menu files is confirmed by the file‑list output (see the list of filenames).  
+  │ 
+  │ **What is not covered:**  
+  │ - The actual drink items and prices.  
+  │ - The actual food items and prices.  
+  │ 
+  │ To answer the question fully, the contents of **menu_drinks.txt** and **menu_food.txt** would need to be read. Without that data, I cannot list the menu items and their prices.
+  └───────────────────────────────────────────────────
+
+=== Part D complete ===
+exit 0

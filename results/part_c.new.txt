@@ -1,0 +1,162 @@
+=== Part C: LLM + RAG through MCP — The Wandering Kettle ===
+
+MCP server: "wandering-kettle-mcp" (stdio, child process) · protocol "2025-06-18"
+LLM: Groq openai/gpt-oss-120b | Embeddings: Gemini gemini-embedding-2 (inside the MCP server)
+Safeguards: prompt rules · relevance cutoff (≥ 0.62 and within 0.06 of the best) · answer check
+
+─── Q1: "What coffee drinks do you serve and how much do they cost?" (menu) ───
+
+    ⏳ Rate limited, waiting 44s...
+    ⏳ Rate limited, waiting 66s...
+  1. Tool decision: call search_cafe for ["coffee drinks menu prices"]
+  2. MCP tools/call search_cafe → 2 chunk(s) kept, 1 dropped by the cutoff
+       [0.7209] menu_drinks.txt · ESPRESSO BAR
+       [0.7019] menu_drinks.txt · BREWED COFFEE
+       [0.6530] menu_drinks.txt (dropped)
+
+  Answer:
+
+    Here’s a list of the coffee drinks we serve and their prices:
+    
+    **Espresso Bar**  
+    - Espresso – $2.80 (menu_drinks.txt)  
+    - Americano – $3.20 (menu_drinks.txt)  
+    - Flat White – $4.00 (menu_drinks.txt)  
+    - Café Latte – $4.20 (menu_drinks.txt)  
+    - Mocha – $4.60 (menu_drinks.txt)  
+    
+    **Brewed Coffee**  
+    - Pour‑over, single origin (rotates weekly) – $4.40 (menu_drinks.txt)  
+    - Cold brew (steeped 18 hours) – $4.00 (menu_drinks.txt)  
+    - Refill of the day’s brewed coffee – $1.00 (menu_drinks.txt)
+
+  ✓ citations: cites only retrieved files: menu_drinks.txt
+  ✓ grounded: answer cites its sources
+
+
+─── Q2: "Can I bring my dog to the café?" (policy) ───
+
+    ⏳ Rate limited, waiting 152s...
+    ⏳ Rate limited, waiting 142s...
+  1. Tool decision: call search_cafe for ["dog policy pets allowed café"]
+  2. MCP tools/call search_cafe → 2 chunk(s) kept, 1 dropped by the cutoff
+       [0.7248] faq.txt · ANIMALS
+       [0.6780] faq.txt · CAN I STAY AND WORK?
+       [0.6470] staff_handbook.txt (dropped)
+
+  Answer:
+
+    Yes—you can bring your dog, but it’s only allowed on the small terrace at the top of the stairs (dogs aren’t permitted inside the main room). (faq.txt)
+
+  ✓ citations: cites only retrieved files: faq.txt
+  ✓ grounded: answer cites its sources
+
+
+─── Q3: "Do you have dairy-free options for someone who is lactose intolerant?" (allergens) ───
+
+    ⏳ Rate limited, waiting 766s...
+  1. Tool decision: call search_cafe for ["dairy-free options lactose intolerant"]
+  2. MCP tools/call search_cafe → 3 chunk(s) kept, 0 dropped by the cutoff
+       [0.7524] allergens.txt · WITHOUT MILK
+       [0.7155] allergens.txt · WITHOUT WHEAT
+       [0.7038] allergens.txt · WITHOUT ANIMAL PRODUCTS
+
+  Answer:
+
+    Yes! We can accommodate a lactose‑intolerant guest. Our dairy‑free choices include:
+    
+    * Oat milk or soy milk (available at no extra charge) for any espresso‑based drink (allergen info: WITHOUT MILK)  
+    * The roasted vegetable sandwich (which contains no dairy) (allergen info: WITHOUT MILK)  
+    * The rice porridge (which also contains no dairy) (allergen info: WITHOUT MILK)
+    
+    Other items such as the banana bread, lemon poppy‑seed cake, and thick drinking chocolate do contain dairy, so they wouldn’t be suitable. (allergens.txt)
+
+  ✓ citations: cites only retrieved files: allergens.txt
+  ✓ grounded: answer cites its sources
+
+
+─── Q4: "Who is the owner and what's the story behind the café name?" (story) ───
+
+    ⏳ Rate limited, waiting 457s...
+  1. Tool decision: call search_cafe for ["owner of The Wandering Kettle café"]
+  2. MCP tools/call search_cafe → 3 chunk(s) kept, 0 dropped by the cutoff
+       [0.8141] story.txt · THE OWNER
+       [0.7873] story.txt · THE NAME
+       [0.7619] story.txt · THE NEIGHBOURHOOD
+
+  Answer:
+
+    The café is owned by **Mira Halloran**, who opened the space above the bicycle shop in spring 2016 after leaving her career as a structural engineer (story.txt).  
+    
+    The name comes from a real kettle that belonged to Mira’s grandmother in Cork. That kettle has been moved between four addresses, now sits dented on a shelf above the till, and has never actually been used to make anything—its presence inspired the name “The Wandering Kettle” (story.txt).
+
+  ✓ citations: cites only retrieved files: story.txt
+  ✓ grounded: answer cites its sources
+
+
+─── Q5: "What are your opening hours on Saturday, and is there step-free access?" (two topics; only the hours are in the documents) ───
+
+  1. Tool decision: call search_cafe for ["Saturday opening hours"]
+  2. MCP tools/call search_cafe → 1 chunk(s) kept, 2 dropped by the cutoff
+       [0.6922] hours_access.txt · WHEN WE ARE OPEN
+       [0.6297] hours_access.txt (dropped)
+       [0.6221] hours_access.txt (dropped)
+
+  Answer:
+
+    - Saturday we’re open from **9:00 am to 10:00 pm** (hours_access.txt).  
+    
+    - The provided documents don’t mention step‑free access, so I don’t have that information.
+
+  ✓ citations: cites only retrieved files: hours_access.txt
+  ✓ grounded: answer cites its sources
+
+
+─── Q6: "What is the capital of France?" (out of scope: no tool call, polite refusal) ───
+
+    ⏳ Rate limited, waiting 117s...
+    ⏳ Rate limited, waiting 480s...
+    ⏳ Rate limited, waiting 347s...
+  1. Tool decision: no tool needed (not a café question)
+
+  Answer:
+
+    I’m sorry, but I can only help with questions about The Wandering Kettle café. If you have any café‑related inquiries, feel free to ask!
+
+  ✓ citations: no file cited
+  ✓ no café facts without a search: answered without the tool and without café facts
+
+
+─── Q7: "Do you offer catering services for events?" (café-related but not in the documents) ───
+
+    ⏳ Rate limited, waiting 53s...
+  1. Tool decision: call search_cafe for ["catering services events"]
+  2. MCP tools/call search_cafe → 0 chunk(s) kept, 3 dropped by the cutoff
+       [0.6119] story.txt (dropped)
+       [0.6105] allergens.txt (dropped)
+       [0.6060] staff_handbook.txt (dropped)
+
+  Answer:
+
+    I don't have enough information in our café documents to answer that.
+
+  ✓ citations: no file cited
+  ✓ no context → refuse: no chunk passed the relevance floor and the answer says so
+
+
+─── Q8: "Hi there!" (greeting: no tool call) ───
+
+    ⏳ Rate limited, waiting 160s...
+  1. Tool decision: no tool needed (not a café question)
+
+  Answer:
+
+    Hello! How can I help you with anything about The Wandering Kettle café today?
+
+  ✓ citations: no file cited
+  ✓ no café facts without a search: answered without the tool and without café facts
+
+
+Rule checks passed on 8/8 questions.
+=== Part C complete ===
+exit 0

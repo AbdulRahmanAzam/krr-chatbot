@@ -1,0 +1,1171 @@
+{
+ "What coffee drinks do you serve and how much do they cost?": [
+  {
+   "type": "start",
+   "question": "What coffee drinks do you serve and how much do they cost?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": true,
+   "ms": 236,
+   "calls": [
+    {
+     "name": "search_cafe",
+     "query": "coffee drinks menu prices"
+    }
+   ],
+   "reason": "We need to answer: coffee drinks and prices. Must search the cafe docs. Likely need to retrieve menu. We'll call search_cafe with query \"coffee drinks menu prices\"."
+  },
+  {
+   "type": "rpc",
+   "dir": "req",
+   "method": "tools/call",
+   "body": "{\"name\":\"search_cafe\",\"arguments\":{\"query\":\"coffee drinks menu prices\",\"top_k\":3}}"
+  },
+  {
+   "type": "rpc",
+   "dir": "res",
+   "method": "search_cafe · coffee drinks menu prices",
+   "body": "[\n  {\n    \"score\": 0.7209278345108032,\n    \"source\": \"menu_drinks.txt\",\n    \"chunk_index\": 0,\n    \"content\": \"The Wandering Kettle - Drink Menu\\n\\nESPRESSO BAR\\nEspresso - $2.80\\nAmericano - $3.20\\nFlat White - $4.00\\nCafe Latte - $4.20\\nMocha - $4.60\\n\\nEvery espresso drink is pulled from our house blend, \\\"Harbour Fog\\\". We roast\\nit downstairs every Tuesday morning, so Wednesday is usually the best day to\\ntaste it. Espresso drinks arrive steaming in a heavy ceramic cup that keeps\\nits temperature for a good twenty minutes. Ask for it over ice and we will\\npour the same shot over a tall glass of cubes instead.\"\n  },\n  {\n    \"score\": 0.701943039894104,\n    \"source\": \"menu_drinks.txt\",\n    \"chunk_index\": 1,\n    \"content\": \"The Wandering Kettle - Drink Menu\\n\\nBREWED COFFEE\\nPour-over, single origin, rotates weekly - $4.40\\nCold brew, steeped eighteen hours - $4.00\\nRefill of the day's brewed coffee - $1.00\\n\\nThe single origin changes every Monday. In winter we lean toward Guatemalan\\nbeans with a heavier body; in summer we pour something brighter from Ethiopia.\\nAsk the barista what is open right now and they will offer you a small taste\\nbefore you commit to a cup.\"\n  },\n  {\n    \"score\": 0.6530274152755737,\n    \"source\": \"menu_drinks.txt\",\n    \"chunk_index\": 2,\n    \"content\": \"The Wandering Kettle - Drink Menu\\n\\nTEA AND OTHER THINGS\\nAssam with steamed milk - $3.60\\nGenmaicha - $3.40\\nChamomile with honey - $3.50\\nThick drinking chocolate - $4.80\\nYuzu soda - $3.90\\n\\nThe"
+  },
+  {
+   "type": "hits",
+   "ms": 648,
+   "min_relevance": 0.6200000047683716,
+   "hits": [
+    {
+     "source": "menu_drinks.txt",
+     "chunk_index": 0,
+     "score": 0.7209278345108032,
+     "section": "ESPRESSO BAR",
+     "from": 3,
+     "to": 15,
+     "content": "The Wandering Kettle - Drink Menu\n\nESPRESSO BAR\nEspresso - $2.80\nAmericano - $3.20\nFlat White - $4.00\nCafe Latte - $4.20\nMocha - $4.60\n\nEvery espresso drink is pulled from our house blend, \"Harbour Fog\". We roast\nit downstairs every Tuesday morning, so Wednesday is usually the best day to\ntaste it. Espresso drinks arrive steaming in a heavy ceramic cup that keeps\nits temperature for a good twenty minutes. Ask for it over ice and we will\npour the same shot over a tall glass of cubes instead.",
+     "lines": [
+      "The Wandering Kettle - Drink Menu",
+      "",
+      "ESPRESSO BAR",
+      "",
+      "Espresso - $2.80",
+      "Americano - $3.20",
+      "Flat White - $4.00",
+      "Cafe Latte - $4.20",
+      "Mocha - $4.60",
+      "",
+      "Every espresso drink is pulled from our house blend, \"Harbour Fog\". We roast",
+      "it downstairs every Tuesday morning, so Wednesday is usually the best day to",
+      "taste it. Espresso drinks arrive steaming in a heavy ceramic cup that keeps",
+      "its temperature for a good twenty minutes. Ask for it over ice and we will",
+      "pour the same shot over a tall glass of cubes instead.",
+      "",
+      "BREWED COFFEE",
+      "",
+      "Pour-over, single origin, rotates weekly - $4.40",
+      "Cold brew, steeped eighteen hours - $4.00",
+      "Refill of the day's brewed coffee - $1.00",
+      "",
+      "The single origin changes every Monday. In winter we lean toward Guatemalan",
+      "beans with a heavier body; in summer we pour something brighter from Ethiopia.",
+      "Ask the barista what is open right now and they will offer you a small taste",
+      "before you commit to a cup.",
+      "",
+      "TEA AND OTHER THINGS",
+      "",
+      "Assam with steamed milk - $3.60",
+      "Genmaicha - $3.40",
+      "Chamomile with honey - $3.50",
+      "Thick drinking chocolate - $4.80",
+      "Yuzu soda - $3.90",
+      "",
+      "The drinking chocolate is our most requested item once the temperature drops",
+      "below ten degrees. It is closer to melted chocolate than to cocoa, and we",
+      "serve it in a small cup because most people cannot finish a large one.",
+      "",
+      "Chamomile and genmaicha are both caffeine free, which makes them the usual",
+      "choice for our late evening regulars."
+     ]
+    },
+    {
+     "source": "menu_drinks.txt",
+     "chunk_index": 1,
+     "score": 0.701943039894104,
+     "section": "BREWED COFFEE",
+     "from": 17,
+     "to": 26,
+     "content": "The Wandering Kettle - Drink Menu\n\nBREWED COFFEE\nPour-over, single origin, rotates weekly - $4.40\nCold brew, steeped eighteen hours - $4.00\nRefill of the day's brewed coffee - $1.00\n\nThe single origin changes every Monday. In winter we lean toward Guatemalan\nbeans with a heavier body; in summer we pour something brighter from Ethiopia.\nAsk the barista what is open right now and they will offer you a small taste\nbefore you commit to a cup.",
+     "lines": [
+      "The Wandering Kettle - Drink Menu",
+      "",
+      "ESPRESSO BAR",
+      "",
+      "Espresso - $2.80",
+      "Americano - $3.20",
+      "Flat White - $4.00",
+      "Cafe Latte - $4.20",
+      "Mocha - $4.60",
+      "",
+      "Every espresso drink is pulled from our house blend, \"Harbour Fog\". We roast",
+      "it downstairs every Tuesday morning, so Wednesday is usually the best day to",
+      "taste it. Espresso drinks arrive steaming in a heavy ceramic cup that keeps",
+      "its temperature for a good twenty minutes. Ask for it over ice and we will",
+      "pour the same shot over a tall glass of cubes instead.",
+      "",
+      "BREWED COFFEE",
+      "",
+      "Pour-over, single origin, rotates weekly - $4.40",
+      "Cold brew, steeped eighteen hours - $4.00",
+      "Refill of the day's brewed coffee - $1.00",
+      "",
+      "The single origin changes every Monday. In winter we lean toward Guatemalan",
+      "beans with a heavier body; in summer we pour something brighter from Ethiopia.",
+      "Ask the barista what is open right now and they will offer you a small taste",
+      "before you commit to a cup.",
+      "",
+      "TEA AND OTHER THINGS",
+      "",
+      "Assam with steamed milk - $3.60",
+      "Genmaicha - $3.40",
+      "Chamomile with honey - $3.50",
+      "Thick drinking chocolate - $4.80",
+      "Yuzu soda - $3.90",
+      "",
+      "The drinking chocolate is our most requested item once the temperature drops",
+      "below ten degrees. It is closer to melted chocolate than to cocoa, and we",
+      "serve it in a small cup because most people cannot finish a large one.",
+      "",
+      "Chamomile and genmaicha are both caffeine free, which makes them the usual",
+      "choice for our late evening regulars."
+     ]
+    }
+   ],
+   "dropped": [
+    {
+     "source": "menu_drinks.txt",
+     "score": 0.6530274152755737,
+     "chunk_index": 2
+    }
+   ]
+  },
+  {
+   "type": "prompt",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it."
+    },
+    {
+     "role": "user",
+     "content": "Context from café documents:\n\n--- Source: menu_drinks.txt (relevance: 0.72) ---\nThe Wandering Kettle - Drink Menu\n\nESPRESSO BAR\nEspresso - $2.80\nAmericano - $3.20\nFlat White - $4.00\nCafe Latte - $4.20\nMocha - $4.60\n\nEvery espresso drink is pulled from our house blend, \"Harbour Fog\". We roast\nit downstairs every Tuesday morning, so Wednesday is usually the best day to\ntaste it. Espresso drinks arrive steaming in a heavy ceramic cup that keeps\nits temperature for a good twenty minutes. Ask for it over ice and we will\npour the same shot over a tall glass of cubes instead.\n\n--- Source: menu_drinks.txt (relevance: 0.70) ---\nThe Wandering Kettle - Drink Menu\n\nBREWED COFFEE\nPour-over, single origin, rotates weekly - $4.40\nCold brew, steeped eighteen hours - $4.00\nRefill of the day's brewed coffee - $1.00\n\nThe single origin changes every Monday. In winter we lean toward Guatemalan\nbeans with a heavier body; in summer we pour something brighter from Ethiopia.\nAsk the barista what is open right now and they will offer you a small taste\nbefore you commit to a cup.\n\n\nQuestion: What coffee drinks do you serve and how much do they cost?"
+    }
+   ]
+  },
+  {
+   "type": "answer",
+   "text": "Here’s a list of the coffee drinks we serve and their prices:\n\n**Espresso Bar**  \n- Espresso – $2.80  \n- Americano – $3.20  \n- Flat White – $4.00  \n- Café Latte – $4.20  \n- Mocha – $4.60  \n\n**Brewed Coffee**  \n- Pour‑over, single origin (rotates weekly) – $4.40  \n- Cold brew (steeped 18 hours) – $4.00  \n- Refill of the day’s brewed coffee – $1.00  \n\nAll prices are from our drink menu (menu_drinks.txt).",
+   "ms": 1006,
+   "skipped_llm": false
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "cites only retrieved files: menu_drinks.txt"
+    },
+    {
+     "rule": "grounded",
+     "ok": true,
+     "note": "answer cites its sources"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 1910
+  },
+  {}
+ ],
+ "Can I bring my dog to the café?": [
+  {
+   "type": "start",
+   "question": "Can I bring my dog to the café?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": true,
+   "ms": 536,
+   "calls": [
+    {
+     "name": "search_cafe",
+     "query": "dog policy"
+    }
+   ],
+   "reason": "We need to answer about pet policy. Must search. Use search_cafe query: \"dog policy\" or \"pets allowed\"."
+  },
+  {
+   "type": "rpc",
+   "dir": "req",
+   "method": "tools/call",
+   "body": "{\"name\":\"search_cafe\",\"arguments\":{\"query\":\"dog policy\",\"top_k\":3}}"
+  },
+  {
+   "type": "rpc",
+   "dir": "res",
+   "method": "search_cafe · dog policy",
+   "body": "[\n  {\n    \"score\": 0.6961498260498047,\n    \"source\": \"faq.txt\",\n    \"chunk_index\": 5,\n    \"content\": \"The Wandering Kettle - Questions We Get Asked\\n\\nANIMALS\\nDogs are welcome on the small terrace at the top of the stairs, but not\\ninside the room itself. There is a water bowl by the terrace door. Assistance\\nanimals are welcome anywhere.\"\n  },\n  {\n    \"score\": 0.6227234601974487,\n    \"source\": \"faq.txt\",\n    \"chunk_index\": 0,\n    \"content\": \"The Wandering Kettle - Questions We Get Asked\\n\\nCAN I STAY AND WORK?\\nYes, on most days. We ask for one order every ninety minutes, and we ask you\\nto move to a smaller table if the room fills up. On Friday and Saturday after\\nsix in the evening we put the laptops away and the room becomes a place for\\nconversation instead.\"\n  },\n  {\n    \"score\": 0.620302677154541,\n    \"source\": \"staff_handbook.txt\",\n    \"chunk_index\": 2,\n    \"content\": \"The Wandering Kettle - Notes for Staff\\n\\nSHIFTS\\nTwo people on the floor at all times, three on Friday and Saturday evenings.\\nSwap shifts freely, but write the swap on the paper calendar in the back room\\nso that nobody has to guess.\\n\\nBreaks are thirty minutes for a shift over five hours, taken upstairs and not\\nbehind the counter.\"\n  }\n]"
+  },
+  {
+   "type": "hits",
+   "ms": 591,
+   "min_relevance": 0.6200000047683716,
+   "hits": [
+    {
+     "source": "faq.txt",
+     "chunk_index": 5,
+     "score": 0.6961498260498047,
+     "section": "ANIMALS",
+     "from": 33,
+     "to": 37,
+     "content": "The Wandering Kettle - Questions We Get Asked\n\nANIMALS\nDogs are welcome on the small terrace at the top of the stairs, but not\ninside the room itself. There is a water bowl by the terrace door. Assistance\nanimals are welcome anywhere.",
+     "lines": [
+      "",
+      "The Wandering Kettle - Questions We Get Asked",
+      "",
+      "CAN I STAY AND WORK?",
+      "",
+      "Yes, on most days. We ask for one order every ninety minutes, and we ask you",
+      "to move to a smaller table if the room fills up. On Friday and Saturday after",
+      "six in the evening we put the laptops away and the room becomes a place for",
+      "conversation instead.",
+      "",
+      "IS THERE WIRELESS INTERNET?",
+      "",
+      "Yes. The network is called kettle-guest and the password is printed on the",
+      "back of the paper coaster under your cup. It changes every month.",
+      "",
+      "POWER OUTLETS",
+      "",
+      "There are six sockets along the window bench and two more beside the shelf of",
+      "secondhand books. The four small tables in the middle of the room have none,",
+      "which is deliberate.",
+      "",
+      "DO YOU TAKE RESERVATIONS?",
+      "",
+      "Not for one or two people. For groups of five or more, send a message the day",
+      "before and we will hold the long table by the window.",
+      "",
+      "PAYMENT",
+      "",
+      "Cash, all the usual contactless cards, and the two common QR payment apps.",
+      "We do not accept cheques or foreign currency. There is no minimum spend for",
+      "card payment and we do not add a service charge.",
+      "",
+      "ANIMALS",
+      "",
+      "Dogs are welcome on the small terrace at the top of the stairs, but not",
+      "inside the room itself. There is a water bowl by the terrace door. Assistance",
+      "animals are welcome anywhere.",
+      "",
+      "CHILDREN",
+      "",
+      "Very welcome. We have two high chairs and a box of wooden blocks under the",
+      "book shelf. We do not have a changing table.",
+      "",
+      "TAKEAWAY",
+      "",
+      "Everything on the drink menu can go in a paper cup. Bring your own container",
+      "and we take 50 cents off. We stopped offering plastic lids in 2023.",
+      "",
+      "LOST PROPERTY",
+      "",
+      "Anything left behind is kept in a crate behind the counter for one month.",
+      "Umbrellas, mostly."
+     ]
+    }
+   ],
+   "dropped": [
+    {
+     "source": "faq.txt",
+     "score": 0.6227234601974487,
+     "chunk_index": 0
+    },
+    {
+     "source": "staff_handbook.txt",
+     "score": 0.620302677154541,
+     "chunk_index": 2
+    }
+   ]
+  },
+  {
+   "type": "prompt",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it."
+    },
+    {
+     "role": "user",
+     "content": "Context from café documents:\n\n--- Source: faq.txt (relevance: 0.70) ---\nThe Wandering Kettle - Questions We Get Asked\n\nANIMALS\nDogs are welcome on the small terrace at the top of the stairs, but not\ninside the room itself. There is a water bowl by the terrace door. Assistance\nanimals are welcome anywhere.\n\n\nQuestion: Can I bring my dog to the café?"
+    }
+   ]
+  },
+  {
+   "type": "answer",
+   "text": "Yes! Dogs are welcome on the small terrace at the top of the stairs (there’s even a water bowl there), but they aren’t allowed inside the main room. (faq.txt)",
+   "ms": 313,
+   "skipped_llm": false
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "cites only retrieved files: faq.txt"
+    },
+    {
+     "rule": "grounded",
+     "ok": true,
+     "note": "answer cites its sources"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 1450
+  },
+  {}
+ ],
+ "Do you have dairy-free options for someone who is lactose intolerant?": [
+  {
+   "type": "start",
+   "question": "Do you have dairy-free options for someone who is lactose intolerant?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": true,
+   "ms": 704,
+   "calls": [
+    {
+     "name": "search_cafe",
+     "query": "dairy-free options lactose intolerant"
+    }
+   ],
+   "reason": "We need to answer about dairy-free options. Must search the cafe docs. Likely need to retrieve menu items that are dairy-free, maybe mention allergens. So call search_cafe with query \"dairy-free options lactose intolerant\"."
+  },
+  {
+   "type": "rpc",
+   "dir": "req",
+   "method": "tools/call",
+   "body": "{\"name\":\"search_cafe\",\"arguments\":{\"query\":\"dairy-free options lactose intolerant\",\"top_k\":3}}"
+  },
+  {
+   "type": "rpc",
+   "dir": "res",
+   "method": "search_cafe · dairy-free options lactose intolerant",
+   "body": "[\n  {\n    \"score\": 0.7524416446685791,\n    \"source\": \"allergens.txt\",\n    \"chunk_index\": 1,\n    \"content\": \"The Wandering Kettle - Ingredients and Dietary Notes\\n\\nWITHOUT MILK\\nOat milk and soy milk are both available at no extra charge, and every\\nespresso drink can be made with either. The thick drinking chocolate is made\\nwith dairy and cannot be changed, because the recipe depends on it.\\n\\nThe banana bread and the lemon poppy seed cake both contain butter. The\\nroasted vegetable sandwich and the rice porridge contain no dairy at all.\"\n  },\n  {\n    \"score\": 0.7155372500419617,\n    \"source\": \"allergens.txt\",\n    \"chunk_index\": 2,\n    \"content\": \"The Wandering Kettle - Ingredients and Dietary Notes\\n\\nWITHOUT WHEAT\\nWe have no gluten free bread. The rice porridge and the soup of the day are\\nusually safe, but the soup sometimes uses a stock that contains barley, so ask\\non the day. Pastries all contain wheat.\"\n  },\n  {\n    \"score\": 0.7038382291793823,\n    \"source\": \"allergens.txt\",\n    \"chunk_index\": 4,\n    \"content\": \"The Wandering Kettle - Ingredients and Dietary Notes\\n\\nWITHOUT ANIMAL PRODUCTS\\nFully plant based at the moment: the roasted vegetable and hummus sandwich,\\nthe mushroom toast if we leave off the butter, the rice porridge, and the\\nyuzu soda. Most days the soup is as well, but not always.\"\n  }\n]"
+  },
+  {
+   "type": "hits",
+   "ms": 647,
+   "min_relevance": 0.6200000047683716,
+   "hits": [
+    {
+     "source": "allergens.txt",
+     "chunk_index": 1,
+     "score": 0.7524416446685791,
+     "section": "WITHOUT MILK",
+     "from": 8,
+     "to": 15,
+     "content": "The Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT MILK\nOat milk and soy milk are both available at no extra charge, and every\nespresso drink can be made with either. The thick drinking chocolate is made\nwith dairy and cannot be changed, because the recipe depends on it.\n\nThe banana bread and the lemon poppy seed cake both contain butter. The\nroasted vegetable sandwich and the rice porridge contain no dairy at all.",
+     "lines": [
+      "The Wandering Kettle - Ingredients and Dietary Notes",
+      "",
+      "PLEASE TELL US",
+      "",
+      "Tell the person at the register before you order. The kitchen is small and we",
+      "would rather adjust a dish than apologise for one.",
+      "",
+      "WITHOUT MILK",
+      "",
+      "Oat milk and soy milk are both available at no extra charge, and every",
+      "espresso drink can be made with either. The thick drinking chocolate is made",
+      "with dairy and cannot be changed, because the recipe depends on it.",
+      "",
+      "The banana bread and the lemon poppy seed cake both contain butter. The",
+      "roasted vegetable sandwich and the rice porridge contain no dairy at all.",
+      "",
+      "WITHOUT WHEAT",
+      "",
+      "We have no gluten free bread. The rice porridge and the soup of the day are",
+      "usually safe, but the soup sometimes uses a stock that contains barley, so ask",
+      "on the day. Pastries all contain wheat.",
+      "",
+      "NUTS",
+      "",
+      "Almond croissants are made with almond paste and are handled on the same",
+      "surface as the other pastries. If a nut allergy is severe, we cannot promise",
+      "that any item from the pastry case is free of traces.",
+      "",
+      "We do not use peanuts anywhere in the kitchen.",
+      "",
+      "WITHOUT ANIMAL PRODUCTS",
+      "",
+      "Fully plant based at the moment: the roasted vegetable and hummus sandwich,",
+      "the mushroom toast if we leave off the butter, the rice porridge, and the",
+      "yuzu soda. Most days the soup is as well, but not always.",
+      "",
+      "EGGS",
+      "",
+      "Egg salad and the scrambled eggs are the obvious ones. The croissant and the",
+      "cinnamon roll are brushed with egg wash before baking.",
+      "",
+      "A NOTE ON THE KITCHEN",
+      "",
+      "One preparation surface, one oven, one small sink. Everything is handled near",
+      "everything else, so we cannot describe any item as free from traces of the",
+      "things listed above."
+     ]
+    },
+    {
+     "source": "allergens.txt",
+     "chunk_index": 2,
+     "score": 0.7155372500419617,
+     "section": "WITHOUT WHEAT",
+     "from": 17,
+     "to": 21,
+     "content": "The Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT WHEAT\nWe have no gluten free bread. The rice porridge and the soup of the day are\nusually safe, but the soup sometimes uses a stock that contains barley, so ask\non the day. Pastries all contain wheat.",
+     "lines": [
+      "The Wandering Kettle - Ingredients and Dietary Notes",
+      "",
+      "PLEASE TELL US",
+      "",
+      "Tell the person at the register before you order. The kitchen is small and we",
+      "would rather adjust a dish than apologise for one.",
+      "",
+      "WITHOUT MILK",
+      "",
+      "Oat milk and soy milk are both available at no extra charge, and every",
+      "espresso drink can be made with either. The thick drinking chocolate is made",
+      "with dairy and cannot be changed, because the recipe depends on it.",
+      "",
+      "The banana bread and the lemon poppy seed cake both contain butter. The",
+      "roasted vegetable sandwich and the rice porridge contain no dairy at all.",
+      "",
+      "WITHOUT WHEAT",
+      "",
+      "We have no gluten free bread. The rice porridge and the soup of the day are",
+      "usually safe, but the soup sometimes uses a stock that contains barley, so ask",
+      "on the day. Pastries all contain wheat.",
+      "",
+      "NUTS",
+      "",
+      "Almond croissants are made with almond paste and are handled on the same",
+      "surface as the other pastries. If a nut allergy is severe, we cannot promise",
+      "that any item from the pastry case is free of traces.",
+      "",
+      "We do not use peanuts anywhere in the kitchen.",
+      "",
+      "WITHOUT ANIMAL PRODUCTS",
+      "",
+      "Fully plant based at the moment: the roasted vegetable and hummus sandwich,",
+      "the mushroom toast if we leave off the butter, the rice porridge, and the",
+      "yuzu soda. Most days the soup is as well, but not always.",
+      "",
+      "EGGS",
+      "",
+      "Egg salad and the scrambled eggs are the obvious ones. The croissant and the",
+      "cinnamon roll are brushed with egg wash before baking.",
+      "",
+      "A NOTE ON THE KITCHEN",
+      "",
+      "One preparation surface, one oven, one small sink. Everything is handled near",
+      "everything else, so we cannot describe any item as free from traces of the",
+      "things listed above."
+     ]
+    },
+    {
+     "source": "allergens.txt",
+     "chunk_index": 4,
+     "score": 0.7038382291793823,
+     "section": "WITHOUT ANIMAL PRODUCTS",
+     "from": 31,
+     "to": 35,
+     "content": "The Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT ANIMAL PRODUCTS\nFully plant based at the moment: the roasted vegetable and hummus sandwich,\nthe mushroom toast if we leave off the butter, the rice porridge, and the\nyuzu soda. Most days the soup is as well, but not always.",
+     "lines": [
+      "The Wandering Kettle - Ingredients and Dietary Notes",
+      "",
+      "PLEASE TELL US",
+      "",
+      "Tell the person at the register before you order. The kitchen is small and we",
+      "would rather adjust a dish than apologise for one.",
+      "",
+      "WITHOUT MILK",
+      "",
+      "Oat milk and soy milk are both available at no extra charge, and every",
+      "espresso drink can be made with either. The thick drinking chocolate is made",
+      "with dairy and cannot be changed, because the recipe depends on it.",
+      "",
+      "The banana bread and the lemon poppy seed cake both contain butter. The",
+      "roasted vegetable sandwich and the rice porridge contain no dairy at all.",
+      "",
+      "WITHOUT WHEAT",
+      "",
+      "We have no gluten free bread. The rice porridge and the soup of the day are",
+      "usually safe, but the soup sometimes uses a stock that contains barley, so ask",
+      "on the day. Pastries all contain wheat.",
+      "",
+      "NUTS",
+      "",
+      "Almond croissants are made with almond paste and are handled on the same",
+      "surface as the other pastries. If a nut allergy is severe, we cannot promise",
+      "that any item from the pastry case is free of traces.",
+      "",
+      "We do not use peanuts anywhere in the kitchen.",
+      "",
+      "WITHOUT ANIMAL PRODUCTS",
+      "",
+      "Fully plant based at the moment: the roasted vegetable and hummus sandwich,",
+      "the mushroom toast if we leave off the butter, the rice porridge, and the",
+      "yuzu soda. Most days the soup is as well, but not always.",
+      "",
+      "EGGS",
+      "",
+      "Egg salad and the scrambled eggs are the obvious ones. The croissant and the",
+      "cinnamon roll are brushed with egg wash before baking.",
+      "",
+      "A NOTE ON THE KITCHEN",
+      "",
+      "One preparation surface, one oven, one small sink. Everything is handled near",
+      "everything else, so we cannot describe any item as free from traces of the",
+      "things listed above."
+     ]
+    }
+   ],
+   "dropped": []
+  },
+  {
+   "type": "prompt",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it."
+    },
+    {
+     "role": "user",
+     "content": "Context from café documents:\n\n--- Source: allergens.txt (relevance: 0.75) ---\nThe Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT MILK\nOat milk and soy milk are both available at no extra charge, and every\nespresso drink can be made with either. The thick drinking chocolate is made\nwith dairy and cannot be changed, because the recipe depends on it.\n\nThe banana bread and the lemon poppy seed cake both contain butter. The\nroasted vegetable sandwich and the rice porridge contain no dairy at all.\n\n--- Source: allergens.txt (relevance: 0.72) ---\nThe Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT WHEAT\nWe have no gluten free bread. The rice porridge and the soup of the day are\nusually safe, but the soup sometimes uses a stock that contains barley, so ask\non the day. Pastries all contain wheat.\n\n--- Source: allergens.txt (relevance: 0.70) ---\nThe Wandering Kettle - Ingredients and Dietary Notes\n\nWITHOUT ANIMAL PRODUCTS\nFully plant based at the moment: the roasted vegetable and hummus sandwich,\nthe mushroom toast if we leave off the butter, the rice porridge, and the\nyuzu soda. Most days the soup is as well, but not always.\n\n\nQuestion: Do you have dairy-free options for someone who is lactose intolerant?"
+    }
+   ]
+  },
+  {
+   "type": "answer",
+   "text": "Yes! We can offer several dairy‑free choices. Oat milk and soy milk are available at no extra charge, and any espresso drink can be made with either of them (allergens.txt). The roasted vegetable sandwich and the rice porridge contain no dairy at all (allergens.txt). Just note that the thick drinking chocolate is made with dairy and can’t be changed, and the banana bread and lemon poppy‑seed cake do contain butter (allergens.txt).",
+   "ms": 177934,
+   "skipped_llm": false
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "cites only retrieved files: allergens.txt"
+    },
+    {
+     "rule": "grounded",
+     "ok": true,
+     "note": "answer cites its sources"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 179292
+  },
+  {}
+ ],
+ "Who is the owner and what's the story behind the café name?": [
+  {
+   "type": "start",
+   "question": "Who is the owner and what's the story behind the café name?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": true,
+   "ms": 1022568,
+   "calls": [
+    {
+     "name": "search_cafe",
+     "query": "owner of The Wandering Kettle"
+    }
+   ],
+   "reason": "We need to answer about owner and story behind café name. Must search the café's documents. Likely two pieces: owner info and story behind name. Use search_cafe twice (or maybe one query that covers both). The instruction: \"If the question asks about several things, call it once per thing.\" So two calls: one for owner, one for story behind name.\n\nLet's call search_cafe with query \"owner of The Wan"
+  },
+  {
+   "type": "rpc",
+   "dir": "req",
+   "method": "tools/call",
+   "body": "{\"name\":\"search_cafe\",\"arguments\":{\"query\":\"owner of The Wandering Kettle\",\"top_k\":3}}"
+  },
+  {
+   "type": "rpc",
+   "dir": "res",
+   "method": "search_cafe · owner of The Wandering Kettle",
+   "body": "[\n  {\n    \"score\": 0.797776460647583,\n    \"source\": \"story.txt\",\n    \"chunk_index\": 0,\n    \"content\": \"The Wandering Kettle - How This Place Started\\n\\nTHE OWNER\\nMira Halloran opened the room above the bicycle shop in the spring of 2016.\\nShe had spent eleven years as a structural engineer and left after a project\\nshe had worked on for three years was cancelled in a single afternoon. She\\nwanted, in her own words, work where the result of the day was visible by the\\nend of the day.\\n\\nShe had never worked in a cafe before. The first six months were, by her own\\naccount, mostly mistakes.\"\n  },\n  {\n    \"score\": 0.7704168558120728,\n    \"source\": \"story.txt\",\n    \"chunk_index\": 1,\n    \"content\": \"The Wandering Kettle - How This Place Started\\n\\nTHE NAME\\nThe kettle came from her grandmother's house in Cork and had already moved\\nbetween four addresses before it arrived here. It does not work and has never\\nbeen used to make anything. It sits on the shelf above the till, dented on one\\nside, and it gave the place its name.\"\n  },\n  {\n    \"score\": 0.7447511553764343,\n    \"source\": \"faq.txt\",\n    \"chunk_index\": 1,\n    \"content\": \"The Wandering Kettle - Questions We Get Asked\\n\\nIS THERE WIRELESS INTERNET?\\nYes. The network is called kettle-guest and the password is printed on the\\nback of the paper coaster under your cup. It changes every month.\"\n  }\n]"
+  },
+  {
+   "type": "hits",
+   "ms": 628,
+   "min_relevance": 0.6200000047683716,
+   "hits": [
+    {
+     "source": "story.txt",
+     "chunk_index": 0,
+     "score": 0.797776460647583,
+     "section": "THE OWNER",
+     "from": 3,
+     "to": 12,
+     "content": "The Wandering Kettle - How This Place Started\n\nTHE OWNER\nMira Halloran opened the room above the bicycle shop in the spring of 2016.\nShe had spent eleven years as a structural engineer and left after a project\nshe had worked on for three years was cancelled in a single afternoon. She\nwanted, in her own words, work where the result of the day was visible by the\nend of the day.\n\nShe had never worked in a cafe before. The first six months were, by her own\naccount, mostly mistakes.",
+     "lines": [
+      "The Wandering Kettle - How This Place Started",
+      "",
+      "THE OWNER",
+      "",
+      "Mira Halloran opened the room above the bicycle shop in the spring of 2016.",
+      "She had spent eleven years as a structural engineer and left after a project",
+      "she had worked on for three years was cancelled in a single afternoon. She",
+      "wanted, in her own words, work where the result of the day was visible by the",
+      "end of the day.",
+      "",
+      "She had never worked in a cafe before. The first six months were, by her own",
+      "account, mostly mistakes.",
+      "",
+      "THE NAME",
+      "",
+      "The kettle came from her grandmother's house in Cork and had already moved",
+      "between four addresses before it arrived here. It does not work and has never",
+      "been used to make anything. It sits on the shelf above the till, dented on one",
+      "side, and it gave the place its name.",
+      "",
+      "THE ROASTING",
+      "",
+      "The small drum roaster in the basement was bought secondhand in 2018 from a",
+      "company that was closing. Before that we bought beans already roasted from a",
+      "supplier in Yokohama.",
+      "",
+      "Roasting our own changed the economics more than it changed the flavour. It",
+      "also meant closing one day a week, which nobody expected to be the hardest",
+      "part of the decision.",
+      "",
+      "The house blend is named after the fog that comes up from the river in",
+      "November.",
+      "",
+      "THE NEIGHBOURHOOD",
+      "",
+      "The bicycle shop downstairs has been there since 1978 and its owner, Mr Endo,",
+      "holds the spare key. The bakery two streets away opened the year after we did",
+      "and has supplied our pastries from the beginning.",
+      "",
+      "We are not trying to grow. There has been one location for nine years and",
+      "there are no plans for a second."
+     ]
+    },
+    {
+     "source": "story.txt",
+     "chunk_index": 1,
+     "score": 0.7704168558120728,
+     "section": "THE NAME",
+     "from": 14,
+     "to": 19,
+     "content": "The Wandering Kettle - How This Place Started\n\nTHE NAME\nThe kettle came from her grandmother's house in Cork and had already moved\nbetween four addresses before it arrived here. It does not work and has never\nbeen used to make anything. It sits on the shelf above the till, dented on one\nside, and it gave the place its name.",
+     "lines": [
+      "The Wandering Kettle - How This Place Started",
+      "",
+      "THE OWNER",
+      "",
+      "Mira Halloran opened the room above the bicycle shop in the spring of 2016.",
+      "She had spent eleven years as a structural engineer and left after a project",
+      "she had worked on for three years was cancelled in a single afternoon. She",
+      "wanted, in her own words, work where the result of the day was visible by the",
+      "end of the day.",
+      "",
+      "She had never worked in a cafe before. The first six months were, by her own",
+      "account, mostly mistakes.",
+      "",
+      "THE NAME",
+      "",
+      "The kettle came from her grandmother's house in Cork and had already moved",
+      "between four addresses before it arrived here. It does not work and has never",
+      "been used to make anything. It sits on the shelf above the till, dented on one",
+      "side, and it gave the place its name.",
+      "",
+      "THE ROASTING",
+      "",
+      "The small drum roaster in the basement was bought secondhand in 2018 from a",
+      "company that was closing. Before that we bought beans already roasted from a",
+      "supplier in Yokohama.",
+      "",
+      "Roasting our own changed the economics more than it changed the flavour. It",
+      "also meant closing one day a week, which nobody expected to be the hardest",
+      "part of the decision.",
+      "",
+      "The house blend is named after the fog that comes up from the river in",
+      "November.",
+      "",
+      "THE NEIGHBOURHOOD",
+      "",
+      "The bicycle shop downstairs has been there since 1978 and its owner, Mr Endo,",
+      "holds the spare key. The bakery two streets away opened the year after we did",
+      "and has supplied our pastries from the beginning.",
+      "",
+      "We are not trying to grow. There has been one location for nine years and",
+      "there are no plans for a second."
+     ]
+    },
+    {
+     "source": "faq.txt",
+     "chunk_index": 1,
+     "score": 0.7447511553764343,
+     "section": "IS THERE WIRELESS INTERNET?",
+     "from": 11,
+     "to": 14,
+     "content": "The Wandering Kettle - Questions We Get Asked\n\nIS THERE WIRELESS INTERNET?\nYes. The network is called kettle-guest and the password is printed on the\nback of the paper coaster under your cup. It changes every month.",
+     "lines": [
+      "",
+      "The Wandering Kettle - Questions We Get Asked",
+      "",
+      "CAN I STAY AND WORK?",
+      "",
+      "Yes, on most days. We ask for one order every ninety minutes, and we ask you",
+      "to move to a smaller table if the room fills up. On Friday and Saturday after",
+      "six in the evening we put the laptops away and the room becomes a place for",
+      "conversation instead.",
+      "",
+      "IS THERE WIRELESS INTERNET?",
+      "",
+      "Yes. The network is called kettle-guest and the password is printed on the",
+      "back of the paper coaster under your cup. It changes every month.",
+      "",
+      "POWER OUTLETS",
+      "",
+      "There are six sockets along the window bench and two more beside the shelf of",
+      "secondhand books. The four small tables in the middle of the room have none,",
+      "which is deliberate.",
+      "",
+      "DO YOU TAKE RESERVATIONS?",
+      "",
+      "Not for one or two people. For groups of five or more, send a message the day",
+      "before and we will hold the long table by the window.",
+      "",
+      "PAYMENT",
+      "",
+      "Cash, all the usual contactless cards, and the two common QR payment apps.",
+      "We do not accept cheques or foreign currency. There is no minimum spend for",
+      "card payment and we do not add a service charge.",
+      "",
+      "ANIMALS",
+      "",
+      "Dogs are welcome on the small terrace at the top of the stairs, but not",
+      "inside the room itself. There is a water bowl by the terrace door. Assistance",
+      "animals are welcome anywhere.",
+      "",
+      "CHILDREN",
+      "",
+      "Very welcome. We have two high chairs and a box of wooden blocks under the",
+      "book shelf. We do not have a changing table.",
+      "",
+      "TAKEAWAY",
+      "",
+      "Everything on the drink menu can go in a paper cup. Bring your own container",
+      "and we take 50 cents off. We stopped offering plastic lids in 2023.",
+      "",
+      "LOST PROPERTY",
+      "",
+      "Anything left behind is kept in a crate behind the counter for one month.",
+      "Umbrellas, mostly."
+     ]
+    }
+   ],
+   "dropped": []
+  },
+  {
+   "type": "prompt",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it."
+    },
+    {
+     "role": "user",
+     "content": "Context from café documents:\n\n--- Source: story.txt (relevance: 0.80) ---\nThe Wandering Kettle - How This Place Started\n\nTHE OWNER\nMira Halloran opened the room above the bicycle shop in the spring of 2016.\nShe had spent eleven years as a structural engineer and left after a project\nshe had worked on for three years was cancelled in a single afternoon. She\nwanted, in her own words, work where the result of the day was visible by the\nend of the day.\n\nShe had never worked in a cafe before. The first six months were, by her own\naccount, mostly mistakes.\n\n--- Source: story.txt (relevance: 0.77) ---\nThe Wandering Kettle - How This Place Started\n\nTHE NAME\nThe kettle came from her grandmother's house in Cork and had already moved\nbetween four addresses before it arrived here. It does not work and has never\nbeen used to make anything. It sits on the shelf above the till, dented on one\nside, and it gave the place its name.\n\n--- Source: faq.txt (relevance: 0.74) ---\nThe Wandering Kettle - Questions We Get Asked\n\nIS THERE WIRELESS INTERNET?\nYes. The network is called kettle-guest and the password is printed on the\nback of the paper coaster under your cup. It changes every month.\n\n\nQuestion: Who is the owner and what's the story behind the café name?"
+    }
+   ]
+  },
+  {
+   "type": "answer",
+   "text": "The café is owned by **Mira Halloran** (story.txt)【story.txt】.  \n\nThe name comes from a real kettle that belonged to her grandmother’s house in Cork. That kettle has been moved between four different addresses before arriving at the Wandering Kettle, where it now sits dented on the shelf above the till—never actually used for brewing, but it inspired the café’s name (story.txt)【story.txt】.",
+   "ms": 723,
+   "skipped_llm": false
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "cites only retrieved files: story.txt"
+    },
+    {
+     "rule": "grounded",
+     "ok": true,
+     "note": "answer cites its sources"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 1023922
+  },
+  {}
+ ],
+ "What are your opening hours on Saturday, and is there step-free access?": [
+  {
+   "type": "start",
+   "question": "What are your opening hours on Saturday, and is there step-free access?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": true,
+   "ms": 395292,
+   "calls": [
+    {
+     "name": "search_cafe",
+     "query": "Saturday opening hours"
+    }
+   ],
+   "reason": "We need to answer about opening hours on Saturday and step-free access. According to instructions, we must search the café's documents for each thing. So we need to call search_cafe twice: one for opening hours Saturday, another for step-free access. Then combine answer.\n\nLet's call search_cafe."
+  },
+  {
+   "type": "rpc",
+   "dir": "req",
+   "method": "tools/call",
+   "body": "{\"name\":\"search_cafe\",\"arguments\":{\"query\":\"Saturday opening hours\",\"top_k\":3}}"
+  },
+  {
+   "type": "rpc",
+   "dir": "res",
+   "method": "search_cafe · Saturday opening hours",
+   "body": "[\n  {\n    \"score\": 0.692158043384552,\n    \"source\": \"hours_access.txt\",\n    \"chunk_index\": 0,\n    \"content\": \"The Wandering Kettle - Hours and Directions\\n\\nWHEN WE ARE OPEN\\nMonday: 8:00 to 18:00\\nTuesday: 8:00 to 18:00\\nWednesday: closed\\nThursday: 8:00 to 20:00\\nFriday: 8:00 to 22:00\\nSaturday: 9:00 to 22:00\\nSunday: 9:00 to 17:00\\n\\nWe are closed every Wednesday because that is when the roasting happens and\\nthe whole ground floor smells of smoke. We also close for the first week of\\nJanuary and for three days in mid August.\\n\\nThe last order is taken fifteen minutes before we lock the door.\"\n  },\n  {\n    \"score\": 0.6297411918640137,\n    \"source\": \"hours_access.txt\",\n    \"chunk_index\": 3,\n    \"content\": \"The Wandering Kettle - Hours and Directions\\n\\nPARKING AND BICYCLES\\nWe have no car park. The coin lot behind the post office charges $2.00 per\\nhour and is the closest option.\\n\\nBicycles can be left in the rack beside the green door. There is room for\\nabout eight. On weekend afternoons it fills up, and the police do ticket\\nbicycles left on the pavement itself.\"\n  },\n  {\n    \"score\": 0.6220515370368958,\n    \"source\": \"hours_access.txt\",\n    \"chunk_index\": 2,\n    \"content\": \"The Wandering Kettle - Hours and Directions\\n\\nGETTING HERE\\nThe nearest station is Kitasawa on the Inokashira line, about six minutes on\\nfoot. Leave by the south exit, walk toward the river, and turn right at the\\nsecond traffic light.\\n\\nFrom Shibuya it is roughly fifteen minutes by train and the"
+  },
+  {
+   "type": "hits",
+   "ms": 655,
+   "min_relevance": 0.6200000047683716,
+   "hits": [
+    {
+     "source": "hours_access.txt",
+     "chunk_index": 0,
+     "score": 0.692158043384552,
+     "section": "WHEN WE ARE OPEN",
+     "from": 3,
+     "to": 17,
+     "content": "The Wandering Kettle - Hours and Directions\n\nWHEN WE ARE OPEN\nMonday: 8:00 to 18:00\nTuesday: 8:00 to 18:00\nWednesday: closed\nThursday: 8:00 to 20:00\nFriday: 8:00 to 22:00\nSaturday: 9:00 to 22:00\nSunday: 9:00 to 17:00\n\nWe are closed every Wednesday because that is when the roasting happens and\nthe whole ground floor smells of smoke. We also close for the first week of\nJanuary and for three days in mid August.\n\nThe last order is taken fifteen minutes before we lock the door.",
+     "lines": [
+      "The Wandering Kettle - Hours and Directions",
+      "",
+      "WHEN WE ARE OPEN",
+      "",
+      "Monday: 8:00 to 18:00",
+      "Tuesday: 8:00 to 18:00",
+      "Wednesday: closed",
+      "Thursday: 8:00 to 20:00",
+      "Friday: 8:00 to 22:00",
+      "Saturday: 9:00 to 22:00",
+      "Sunday: 9:00 to 17:00",
+      "",
+      "We are closed every Wednesday because that is when the roasting happens and",
+      "the whole ground floor smells of smoke. We also close for the first week of",
+      "January and for three days in mid August.",
+      "",
+      "The last order is taken fifteen minutes before we lock the door.",
+      "",
+      "WHERE WE ARE",
+      "",
+      "3-14-2 Kitasawa, second floor, above the bicycle repair shop. There is no",
+      "sign at street level, only a green door with a small kettle painted on it.",
+      "Take the stairs on the left of the shop entrance.",
+      "",
+      "GETTING HERE",
+      "",
+      "The nearest station is Kitasawa on the Inokashira line, about six minutes on",
+      "foot. Leave by the south exit, walk toward the river, and turn right at the",
+      "second traffic light.",
+      "",
+      "From Shibuya it is roughly fifteen minutes by train and then the walk above.",
+      "",
+      "PARKING AND BICYCLES",
+      "",
+      "We have no car park. The coin lot behind the post office charges $2.00 per",
+      "hour and is the closest option.",
+      "",
+      "Bicycles can be left in the rack beside the green door. There is room for",
+      "about eight. On weekend afternoons it fills up, and the police do ticket",
+      "bicycles left on the pavement itself."
+     ]
+    }
+   ],
+   "dropped": [
+    {
+     "source": "hours_access.txt",
+     "score": 0.6297411918640137,
+     "chunk_index": 3
+    },
+    {
+     "source": "hours_access.txt",
+     "score": 0.6220515370368958,
+     "chunk_index": 2
+    }
+   ]
+  },
+  {
+   "type": "prompt",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it."
+    },
+    {
+     "role": "user",
+     "content": "Context from café documents:\n\n--- Source: hours_access.txt (relevance: 0.69) ---\nThe Wandering Kettle - Hours and Directions\n\nWHEN WE ARE OPEN\nMonday: 8:00 to 18:00\nTuesday: 8:00 to 18:00\nWednesday: closed\nThursday: 8:00 to 20:00\nFriday: 8:00 to 22:00\nSaturday: 9:00 to 22:00\nSunday: 9:00 to 17:00\n\nWe are closed every Wednesday because that is when the roasting happens and\nthe whole ground floor smells of smoke. We also close for the first week of\nJanuary and for three days in mid August.\n\nThe last order is taken fifteen minutes before we lock the door.\n\n\nQuestion: What are your opening hours on Saturday, and is there step-free access?"
+    }
+   ]
+  },
+  {
+   "type": "answer",
+   "text": "- Saturday: 9:00 – 22:00 (hours_access.txt)  \n\nThe provided documents don’t mention step‑free access, so I don’t have that information.",
+   "ms": 369,
+   "skipped_llm": false
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "cites only retrieved files: hours_access.txt"
+    },
+    {
+     "rule": "grounded",
+     "ok": true,
+     "note": "answer cites its sources"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 396317
+  },
+  {}
+ ],
+ "What is the capital of France?": [
+  {
+   "type": "start",
+   "question": "What is the capital of France?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": false,
+   "ms": 336,
+   "calls": [],
+   "reason": "The user asks: \"What is the capital of France?\" This is unrelated to the café. According to developer instructions: For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions. So we should politely decline."
+  },
+  {
+   "type": "answer",
+   "text": "I’m sorry, but I can only help with questions about The Wandering Kettle café. If you have any café‑related inquiries, feel free to ask!",
+   "ms": 336
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "no file cited"
+    },
+    {
+     "rule": "no café facts without a search",
+     "ok": true,
+     "note": "answered without the tool and without café facts"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 337
+  },
+  {}
+ ],
+ "Do you offer catering services for events?": [
+  {
+   "type": "start",
+   "question": "Do you offer catering services for events?",
+   "llm_model": "openai/gpt-oss-120b",
+   "embed_model": "gemini-embedding-2",
+   "transport": "mcp",
+   "min_relevance": 0.6200000047683716,
+   "max_gap": 0.05999999865889549
+  },
+  {
+   "type": "system",
+   "prompt": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it.",
+   "decide_prompt": "You are the assistant for The Wandering Kettle café. You have one tool, search_cafe, that searches the café's documents (menu, drinks, prices, allergens, opening hours, access, location, FAQs, policies, staff notes, the café's story).\n- For ANY question about the café, call search_cafe with a short, focused query. If the question asks about several things, call it once per thing.\n- For greetings, thanks, or questions unrelated to the café, do NOT call the tool: reply in one or two sentences, and politely decline off-topic questions.\n- Never state café facts without searching first."
+  },
+  {
+   "type": "decision",
+   "tool": true,
+   "ms": 535,
+   "calls": [
+    {
+     "name": "search_cafe",
+     "query": "catering services"
+    }
+   ],
+   "reason": "We need to answer about catering services. Must search the cafe documents. Use search_cafe with query \"catering services\"."
+  },
+  {
+   "type": "rpc",
+   "dir": "req",
+   "method": "tools/call",
+   "body": "{\"name\":\"search_cafe\",\"arguments\":{\"query\":\"catering services\",\"top_k\":3}}"
+  },
+  {
+   "type": "rpc",
+   "dir": "res",
+   "method": "search_cafe · catering services",
+   "body": "[\n  {\n    \"score\": 0.6184473037719727,\n    \"source\": \"allergens.txt\",\n    \"chunk_index\": 6,\n    \"content\": \"The Wandering Kettle - Ingredients and Dietary Notes\\n\\nA NOTE ON THE KITCHEN\\nOne preparation surface, one oven, one small sink. Everything is handled near\\neverything else, so we cannot describe any item as free from traces of the\\nthings listed above.\"\n  },\n  {\n    \"score\": 0.6078081727027893,\n    \"source\": \"story.txt\",\n    \"chunk_index\": 0,\n    \"content\": \"The Wandering Kettle - How This Place Started\\n\\nTHE OWNER\\nMira Halloran opened the room above the bicycle shop in the spring of 2016.\\nShe had spent eleven years as a structural engineer and left after a project\\nshe had worked on for three years was cancelled in a single afternoon. She\\nwanted, in her own words, work where the result of the day was visible by the\\nend of the day.\\n\\nShe had never worked in a cafe before. The first six months were, by her own\\naccount, mostly mistakes.\"\n  },\n  {\n    \"score\": 0.6072696447372437,\n    \"source\": \"staff_handbook.txt\",\n    \"chunk_index\": 3,\n    \"content\": \"The Wandering Kettle - Notes for Staff\\n\\nWHAT TO WEAR\\nWhatever you like, with an apron over it. Closed shoes, because we drop things.\\nLong hair tied back when you are in the kitchen.\"\n  }\n]"
+  },
+  {
+   "type": "hits",
+   "ms": 598,
+   "min_relevance": 0.6200000047683716,
+   "hits": [],
+   "dropped": [
+    {
+     "source": "allergens.txt",
+     "score": 0.6184473037719727,
+     "chunk_index": 6
+    },
+    {
+     "source": "story.txt",
+     "score": 0.6078081727027893,
+     "chunk_index": 0
+    },
+    {
+     "source": "staff_handbook.txt",
+     "score": 0.6072696447372437,
+     "chunk_index": 3
+    }
+   ]
+  },
+  {
+   "type": "prompt",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant for The Wandering Kettle café.\n\nRULES:\n1. Answer ONLY using the provided context. Do not use prior knowledge.\n2. Cite sources by filename after each claim, e.g. (menu_drinks.txt).\n3. If the context does not contain enough information, say: \"I don't have enough information in our café documents to answer that.\" If it covers only part of the question, answer that part and say which part the documents do not cover.\n4. Keep answers concise and friendly.\n5. If a question is unrelated to the café, politely decline and explain you can only help with café-related topics.\n6. When something is not in the context, say the documents do not mention it (e.g. \"the drink menu (menu_drinks.txt) doesn't list wine\") instead of stating that the café does not offer it."
+    },
+    {
+     "role": "user",
+     "content": "Context from café documents:\n\n(no document section was relevant enough to this question)\n\nQuestion: Do you offer catering services for events?"
+    }
+   ]
+  },
+  {
+   "type": "answer",
+   "text": "I don't have enough information in our café documents to answer that.",
+   "ms": 0,
+   "skipped_llm": true
+  },
+  {
+   "type": "checks",
+   "checks": [
+    {
+     "rule": "citations",
+     "ok": true,
+     "note": "no file cited"
+    },
+    {
+     "rule": "no context → refuse",
+     "ok": true,
+     "note": "no chunk passed the relevance floor and the answer says so"
+    }
+   ]
+  },
+  {
+   "type": "done",
+   "ms": 1134
+  },
+  {}
+ ]
+}

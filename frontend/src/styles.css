@@ -1,0 +1,42 @@
+/* Theme + shared classes, carried over from the design canvas (Main.dc.html). */
+*{box-sizing:border-box}
+html,body,#root{margin:0;height:100%}
+body{background:#0b1612;overflow:hidden}
+.stage-wrap{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;overflow:hidden;background:var(--ground);font-family:'Schibsted Grotesk',system-ui,sans-serif;color:var(--ink);transform-origin:center center}
+.stage h1,.stage p{margin:0}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.serif{font-family:'Young Serif',Georgia,serif}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wk-ask:focus-within{box-shadow:0 0 0 2px var(--jade),inset 0 1px 0 color-mix(in srgb,var(--glass) 90%,transparent)}
+.wk-ask input::placeholder{color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.wk-ask button:disabled{opacity:.45;cursor:default}
+.wk-row:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.wk-row:focus-visible,.wk-ask button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.wk-scroll{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 30%,transparent) transparent}
+@keyframes wkBlink{50%{opacity:0}}
+.wk-caret::after{content:'▍';margin-left:1px;animation:wkBlink 1s steps(1) infinite;color:var(--jade)}
+@keyframes wkSpin{to{transform:rotate(360deg)}}
+button{font-family:'Schibsted Grotesk', system-ui, sans-serif;cursor:pointer}
+.th-celadon{--ground:#E3EBE0;--s1:#B7D0BF;--s2:#2F6B57;--s3:#E9B949;--s4:#D9442B;--ink:#16251E;--paper:#F6F3EA;--glass:#FFFFFF;--jade:#2F6B57;--ok:#2E8B57;--warn:#D99A12;--red:#D9442B;--red2:#C8391F;--hl:rgba(233,185,73,0.42);--tint:rgba(47,107,87,0.16);--wall:#DCE6D9;--wall2:#C9D9CB;--tileline:rgba(22,37,30,0.07);--panel:rgba(22,37,30,0.10);--wood:#B8814F;--wood2:#8E5F38;--top:#C99463;--shelf:#8A5A36;--shadow:rgba(22,37,30,0.18);--sky1:#BFE0E6;--sky2:#F6E7C4;--sun:#FFF3CF;--roof:#9FB8AE;--roof2:#87A399;--lit:#F6E7C4;--frame:#F4F1E8;--plant:#3F7A5C;--plant2:#2A5C45;--plant3:#77AA82;--rib:rgba(255,255,255,0.35);--pot:#C8643A;--pot2:#A94F2C;--shade:#2F6B57;--cord:rgba(22,37,30,0.45);--bulb:#FFF0C2;--glow:rgba(255,226,160,0.55);--board:#24352E;--chalk:#F1EFE6;--jar:rgba(255,255,255,0.45);--jarline:rgba(22,37,30,0.25);--shine:rgba(255,255,255,0.55);--label:#F6F3EA;--chrome:#D3D9D5;--machine:#E9ECE8;--handle:#3A2A1E;--cup:#FBF8EF;--cupc:#FBF8EF;--cream:#FBF1DA;--steam:rgba(255,255,255,0.8);}
+.th-oolong{--ground:#0E241F;--s1:#14352C;--s2:#1D5444;--s3:#C8742F;--s4:#7A3552;--ink:#E9F0E8;--paper:#0E241F;--glass:#1B3B32;--jade:#5DBB97;--ok:#4FC08A;--warn:#E8A64A;--red:#EF6A4E;--red2:#D9442B;--hl:rgba(232,166,74,0.30);--tint:rgba(93,187,151,0.20);--wall:#16332C;--wall2:#122A24;--tileline:rgba(255,255,255,0.05);--panel:rgba(255,255,255,0.06);--wood:#6A4528;--wood2:#45291A;--top:#7C5230;--shelf:#4E3220;--shadow:rgba(0,0,0,0.35);--sky1:#1B2A4A;--sky2:#5A3D5C;--sun:#F3E6C0;--roof:#1C2B36;--roof2:#15212A;--lit:#F2B45A;--frame:#2B4A41;--plant:#2F6E54;--plant2:#1F4D3B;--plant3:#4E8D69;--rib:rgba(255,255,255,0.18);--pot:#9E4C2C;--pot2:#7E3B22;--shade:#1D5444;--cord:rgba(233,240,232,0.35);--bulb:#FFD68A;--glow:rgba(255,186,96,0.55);--board:#0B1C17;--chalk:#E9E6DA;--jar:rgba(255,255,255,0.14);--jarline:rgba(255,255,255,0.22);--shine:rgba(255,255,255,0.28);--label:#E9E4D8;--chrome:#8F9994;--machine:#B9C0BC;--handle:#20150E;--cup:#E9E4D8;--cupc:#E9E4D8;--cream:#F1E3C4;--steam:rgba(255,255,255,0.45);}
+.wk-seg{position:relative;display:flex;flex:none;gap:2px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.wk-seg-pill{position:absolute;top:4px;bottom:4px;border-radius:10px;background:color-mix(in srgb,var(--glass) 96%,var(--ink) 4%);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 14%,transparent),0 3px 10px rgba(10,30,22,.10);transition:left .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1)}
+.wk-tab{position:relative;display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 6px;border-radius:10px;font-size:13.5px;font-weight:500;text-decoration:none;color:color-mix(in srgb,var(--ink) 72%,transparent);white-space:nowrap;transition:color .2s,background .2s}
+.wk-tab:not([aria-current]):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.wk-tab b{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:600 11px 'IBM Plex Mono',ui-monospace,monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);transition:background .2s,color .2s}
+.wk-tab[aria-current]{color:var(--ink);font-weight:600}
+.wk-tab[aria-current] b{background:var(--jade);color:#FFFFFF}
+.wk-ib{width:40px;height:40px;border:0;border-radius:12px;display:grid;place-items:center;background:transparent;color:var(--ink);transition:background .2s}
+.wk-ib:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.wk-ib:focus-visible,.wk-tab:focus-visible,.wk-sw:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.wk-play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper)}
+.wk-play:hover{background:var(--jade);color:#FFFFFF}
+.wk-sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background-clip:padding-box}
+@keyframes kpA{from{transform:scale(0.3);opacity:0.95}to{transform:scale(2);opacity:0}}
+@keyframes kpB{from{transform:scale(0.3);opacity:0.95}to{transform:scale(2);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Clickable service tiles (Qdrant Store, History) */
+.wk-app:hover { transform: translateY(-2px); }
+.wk-app:focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; }

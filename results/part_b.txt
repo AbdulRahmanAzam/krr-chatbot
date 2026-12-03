@@ -1,0 +1,80 @@
+=== Part B: MCP — The Wandering Kettle ===
+
+════════════════════════════════════════════════════════════════════════
+  1. Raw JSON-RPC server (src/mcp.rs) ← hand-written client (src/mcp_client.rs)
+  client → spawns `part-b --mcp-server` and talks JSON-RPC 2.0 over its stdin/stdout
+════════════════════════════════════════════════════════════════════════
+
+  server: "wandering-kettle-mcp" "0.1.0" · protocol "2025-06-18"
+  tools/list → search_cafe, list_sources, get_document
+
+  tools/call list_sources({}) → 7 documents: allergens.txt, faq.txt, hours_access.txt, menu_drinks.txt, menu_food.txt, staff_handbook.txt, story.txt
+  tools/call search_cafe({"query":"Can I bring my dog?","top_k":2}) → 2 hits: faq.txt #5 (0.743), faq.txt #0 (0.679)
+  tools/call get_document({"filename":"hours_access.txt"}) → The Wandering Kettle - Hours and Directions … (40 lines)
+  tools/call get_document({"filename":"../secrets.txt"}) → ERROR Error -32602: Invalid filename: ../secrets.txt (use a name from list_sources, e.g. menu_dr
+  tools/call make_coffee({}) → ERROR Error -32602: Unknown tool: make_coffee
+
+  Wire transcript (long strings shortened):
+
+  → {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"wandering-kettle-client","version":"0.1.0"}}}
+  ← {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"wandering-kettle-mcp","version":"0.1.0"},"instructions":"Café assistant tools for The Wandering Kettle: search_cafe, list_sources, get_document."}}
+  → {"jsonrpc":"2.0","method":"notifications/initialized"}
+  → {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+  ← {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"search_cafe","description":"Semantic search over The Wandering Kettle café documents. Returns the most relevant text chunks for a natural-language query.","inputSchema":{"type":"object","properties":{"query":{"type":"string","description":"Natural-language search query"},"top_k":{"type":"integer","description":"Number of results (default 3, max 10)","minimum":1,"maximum":10}},"required":["query"]}},{"name":"list_sources","description":"List all available café source documents with their character counts.","inputSchema":{"type":"object","properties":{},"required":[]}},{"name":"get_document","description":"Retrieve the full text content of a specific café source document by filename.","inputSchema":{"type":"object","properties":{"filename":{"type":"string","description":"Source document filename, e.g. 'menu_drinks.txt'"}},"required":["filename"]}}]}}
+  → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_sources","arguments":{}}}
+  ← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"[\n  {\n    \"filename\": \"allergens.txt\",\n    \"characters\": 1618\n  },\n  {\n    \"filename\": \"faq.txt\",\n    \"characters\": 1642\n  },\n  {\n    \"filename\": \"hou… [457 chars]"}],"isError":false}}
+  → {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_cafe","arguments":{"query":"Can I bring my dog?","top_k":2}}}
+  ← {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"[\n  {\n    \"score\": 0.7430813312530518,\n    \"source\": \"faq.txt\",\n    \"chunk_index\": 5,\n    \"content\": \"The Wandering Kettle - Questions We Get Asked\\n\\… [781 chars]"}],"isError":false}}
+  → {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_document","arguments":{"filename":"hours_access.txt"}}}
+  ← {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"The Wandering Kettle - Hours and Directions\n\nWHEN WE ARE OPEN\n\nMonday: 8:00 to 18:00\nTuesday: 8:00 to 18:00\nWednesday: closed\nThursday: 8:00 to 20:00\n… [1277 chars]"}],"isError":false}}
+  → {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"get_document","arguments":{"filename":"../secrets.txt"}}}
+  ← {"jsonrpc":"2.0","id":6,"error":{"code":-32602,"message":"Invalid filename: ../secrets.txt (use a name from list_sources, e.g. menu_drinks.txt)"}}
+  → {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"make_coffee","arguments":{}}}
+  ← {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Unknown tool: make_coffee"}}
+
+════════════════════════════════════════════════════════════════════════
+  2. Official SDK server (rmcp, src/mcp_sdk.rs) ← the same client
+  client → spawns `part-b --mcp-server --sdk` and talks JSON-RPC 2.0 over its stdin/stdout
+════════════════════════════════════════════════════════════════════════
+
+  server: "wandering-kettle-mcp-sdk" "0.1.0" · protocol "2025-06-18"
+  tools/list → get_document, list_sources, search_cafe
+
+  tools/call list_sources({}) → 7 documents: allergens.txt, faq.txt, hours_access.txt, menu_drinks.txt, menu_food.txt, staff_handbook.txt, story.txt
+  tools/call search_cafe({"query":"Can I bring my dog?","top_k":2}) → 2 hits: faq.txt #5 (0.743), faq.txt #0 (0.679)
+  tools/call get_document({"filename":"hours_access.txt"}) → The Wandering Kettle - Hours and Directions … (40 lines)
+  tools/call get_document({"filename":"../secrets.txt"}) → ERROR Error -32602: Invalid filename: ../secrets.txt (use a name from list_sources, e.g. menu_dr
+  tools/call make_coffee({}) → ERROR Error -32602: tool not found
+
+  Wire transcript (long strings shortened):
+
+  → {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"wandering-kettle-client","version":"0.1.0"}}}
+  ← {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"wandering-kettle-mcp-sdk","version":"0.1.0"},"instructions":"Café assistant tools for The Wandering Kettle: search_cafe, list_sources, get_document."}}
+  → {"jsonrpc":"2.0","method":"notifications/initialized"}
+  → {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+  ← {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"get_document","description":"Retrieve the full text content of a specific café source document by filename.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","required":["filename"],"type":"object","properties":{"filename":{"description":"Source document filename, e.g. 'menu_drinks.txt'","type":"string"}}}},{"name":"list_sources","description":"List all available café source documents with their character counts.","inputSchema":{"type":"object","properties":{}}},{"name":"search_cafe","description":"Semantic search over The Wandering Kettle café documents. Returns the most relevant text chunks for a natural-language query.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","required":["query"],"type":"object","properties":{"query":{"description":"Natural-language search query","type":"string"},"top_k":{"description":"Number of results (default 3, max 10)","type":["integer","null"],"format":"uint64","minimum":0}}}}]}}
+  → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_sources","arguments":{}}}
+  ← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"[\n  {\n    \"filename\": \"allergens.txt\",\n    \"characters\": 1618\n  },\n  {\n    \"filename\": \"faq.txt\",\n    \"characters\": 1642\n  },\n  {\n    \"filename\": \"hou… [457 chars]"}],"isError":false}}
+  → {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_cafe","arguments":{"query":"Can I bring my dog?","top_k":2}}}
+  ← {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"[\n  {\n    \"score\": 0.7430813312530518,\n    \"source\": \"faq.txt\",\n    \"chunk_index\": 5,\n    \"content\": \"The Wandering Kettle - Questions We Get Asked\\n\\… [781 chars]"}],"isError":false}}
+  → {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_document","arguments":{"filename":"hours_access.txt"}}}
+  ← {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"The Wandering Kettle - Hours and Directions\n\nWHEN WE ARE OPEN\n\nMonday: 8:00 to 18:00\nTuesday: 8:00 to 18:00\nWednesday: closed\nThursday: 8:00 to 20:00\n… [1277 chars]"}],"isError":false}}
+  → {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"get_document","arguments":{"filename":"../secrets.txt"}}}
+  ← {"jsonrpc":"2.0","id":6,"error":{"code":-32602,"message":"Invalid filename: ../secrets.txt (use a name from list_sources, e.g. menu_drinks.txt)"}}
+  → {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"make_coffee","arguments":{}}}
+  ← {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"tool not found"}}
+
+════════════════════════════════════════════════════════════════════════
+  3. Official SDK client (rmcp) → raw JSON-RPC server (src/mcp.rs)
+════════════════════════════════════════════════════════════════════════
+
+  server: "wandering-kettle-mcp" "0.1.0" · protocol "2025-11-25"
+  tools/list → search_cafe, list_sources, get_document
+  tools/call search_cafe("vegan pastries", top_k=1) → "menu_food.txt" (score 0.630)
+  tools/call get_document("../.env") → refused: Mcp error: -32602: Invalid filename: ../.env (use a name from list_sources, e.g. menu_drinks.txt)
+
+Both servers answer the same client with the same tools and results: the protocol,
+not the implementation, is the contract. The SDK version needs no hand-written
+framing, dispatch, schemas or error codes.
+
+=== Part B complete ===
